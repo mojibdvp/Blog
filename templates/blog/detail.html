@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}
+    Blog Detail
+{% endblock title %}
+
+{% block content %}
+    <div class="container">
+        <div class="row">
+            <div class="col-5 mx-auto">
+                <h1>{{BlogDetail.title}}</h1>
+                <hr>
+                <p>{{BlogDetail.structure}}</p>
+                <br><br>
+                <p style="font-size: 15px;">{{BlogDetail.date}}
+                <br>by {{BlogDetail.author}}
+                <hr>
+                <ul style="list-style-type: none;">
+                    {% for comment in BlogDetail.comments.all  %}
+                        <li>
+                            {{comment.writer}} : {{comment.comment}}
+                        </li>
+                    {% endfor %}
+                </ul>
+                
+                    
+                </p>
+                {% if request.user == BlogDetail.author%}
+                    <button class="btn btn-primary"><a href="{% url 'update_blog' BlogDetail.id %}" style="text-decoration: none; color:  inherit">Update blog</a></button>
+                <button class="btn btn-primary"><a href="{% url 'delete_blog' BlogDetail.id %}" style="text-decoration:none; color: inherit">Delete blog</a></button>
+                {% endif %}
+                <!--- <button class="btn btn-primary"><a href="{% url 'new_blog' %}" style="text-decoration:none; color: inherit">Create new blog</a></button> -->
+                <br>
+                <br>
+                
+                <form action="" method="post">
+                    {% csrf_token %}
+                    {{form|crispy}}
+                    
+                    <input type="submit" value="Comment" class="btn btn-primary">
+                </form> 
+            </div>
+        </div>
+    </div>
+{% endblock content %}

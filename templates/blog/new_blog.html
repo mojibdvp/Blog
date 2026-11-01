@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}
+    create blog
+{% endblock title %}
+
+{% block content %}
+    <div class="container">
+        <div class="row">
+            <div class="col-4 mx-auto">
+                <form action="" method="post">
+                    {% csrf_token %}
+                    {{form|crispy}}
+                    <br>
+                    <input type="submit" value="save" class="btn btn-primary">
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock content %}
+    

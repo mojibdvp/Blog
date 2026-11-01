@@ -1,0 +1,16 @@
+from django.urls import path
+from . import views
+
+urlpatterns = [
+    #path('', views.BlogListView.as_view(), name="blog_list"),
+    #path('<int:pk>/', views.BlogListDetailView.as_view(), name="blog_detail"),
+    #path('new/', views.CreateNewBlogView.as_view(), name="new_blog"),
+    #path('<int:pk>/edit/', views.UpdateBlogView.as_view(), name="update_blog"),
+    #path('<int:pk>/delete/', views.DeleteBlogView.as_view(), name="delete_blog"),
+    
+    path('<int:pk>/', views.blog_detail, name="blog_detail"),
+    path('', views.blog_list_view, name="blog_list"),
+    path('new/', views.create_new_blog_view, name="new_blog"),
+    path('<int:pk>/edit/', views.update_blog_view, name="update_blog"),
+    path('<int:pk>/delete/', views.delete_blog_view, name="delete_blog"),
+]
