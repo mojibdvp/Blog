@@ -1,13 +1,9 @@
 from django.shortcuts import render, get_object_or_404, redirect
-from django.http import HttpResponseRedirect
-from .models import Post , Comment
-from django.views.generic import ListView, DetailView
-from django.views.generic.edit import CreateView, UpdateView, DeleteView , FormMixin
-from django.urls import reverse_lazy
-from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
+from django.http import HttpResponseRedirect, HttpResponseForbidden
+from .models import Post
 from .forms import CommentForm, PostForm
 from django.urls import reverse
-
+from django.contrib.auth.decorators import login_required
 
 # Create your views here.
 '''class BlogListView(ListView):
@@ -64,13 +60,16 @@ def blog_detail(request, pk):
     post = get_object_or_404(Post, id=pk)
     form = CommentForm()
     if request.method == "POST":
-        form = CommentForm(request.POST)
-        if form.is_valid():
-            obj = form.save(commit=False)
-            obj.article = post
-            obj.writer = request.user
-            obj.save()
-            return HttpResponseRedirect(request.path_info)
+        if request.user.is_authenticated:
+            form = CommentForm(request.POST)
+            if form.is_valid():
+                obj = form.save(commit=False)
+                obj.article = post
+                obj.writer = request.user
+                obj.save()
+                return HttpResponseRedirect(request.path_info)
+        else:
+            return HttpResponseRedirect("/accounts/login/")
     else:
         form = CommentForm()
             
@@ -91,7 +90,7 @@ def blog_detail(request, pk):
         form.instance.author = self.request.user
         return super().form_valid(form)'''
 
-
+@login_required
 def create_new_blog_view(request):
     if request.method == "POST":
         form = PostForm(request.POST)
@@ -120,16 +119,17 @@ def create_new_blog_view(request):
             obj = self.get_object()
             return obj.author == self.request.user'''
 
-
+@login_required
 def update_blog_view(request, pk):
     post = get_object_or_404(Post, id=pk)
-    form = PostForm(request.POST or None, instance=post)
-    if request.method == "POST":
-        if form.is_valid():
-            form.save()
-            return HttpResponseRedirect("/blog/"+str(pk))
-        form = PostForm()
-    return render(request, "blog/update.html", {"form": form}) 
+    if post.author == request.user: 
+        form = PostForm(request.POST or None, instance=post)
+        if request.method == "POST":
+            if form.is_valid():
+                form.save()
+                return redirect("blog_detail", pk)
+        return render(request, "blog/update.html", {"form": form}) 
+    return HttpResponseForbidden()
 
 
 '''class DeleteBlogView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
@@ -142,11 +142,13 @@ def update_blog_view(request, pk):
         obj = self.get_object()
         return obj.author == self.request.user'''        
 
-
+@login_required
 def delete_blog_view(request, pk):
     obj = get_object_or_404(Post, id=pk)
-    if request.method == "POST":
-        obj.delete()
-        return HttpResponseRedirect("/blog/")
-    return render(request, "blog/delete.html")
+    if obj.author == request.user:
+        if request.method == "POST":
+            obj.delete()
+            return redirect("blog_list")
+        return render(request, "blog/delete.html")
+    return HttpResponseForbidden()
 

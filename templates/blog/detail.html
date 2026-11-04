@@ -16,6 +16,7 @@
                 <p style="font-size: 15px;">{{BlogDetail.date}}
                 <br>by {{BlogDetail.author}}
                 <hr>
+                </p>
                 <ul style="list-style-type: none;">
                     {% for comment in BlogDetail.comments.all  %}
                         <li>
@@ -24,8 +25,6 @@
                     {% endfor %}
                 </ul>
                 
-                    
-                </p>
                 {% if request.user == BlogDetail.author%}
                     <button class="btn btn-primary"><a href="{% url 'update_blog' BlogDetail.id %}" style="text-decoration: none; color:  inherit">Update blog</a></button>
                 <button class="btn btn-primary"><a href="{% url 'delete_blog' BlogDetail.id %}" style="text-decoration:none; color: inherit">Delete blog</a></button>
@@ -34,12 +33,14 @@
                 <br>
                 <br>
                 
-                <form action="" method="post">
-                    {% csrf_token %}
-                    {{form|crispy}}
+                {% if user.is_authenticated %}
+                    <form action="" method="post">
+                        {% csrf_token %}
+                        {{form|crispy}}
+                        <input type="submit" value="Comment" class="btn btn-primary">
+                    </form>             
+                {% endif %}
                     
-                    <input type="submit" value="Comment" class="btn btn-primary">
-                </form> 
             </div>
         </div>
     </div>
