@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+
+{% block title %}
+    comment edit
+{% endblock title %}
+    
+
+
+{% block content %}
+    <div class="container">
+    <div class="row">
+        <div class="col-5 mx-auto">
+            <form action="" method="post">
+                {% csrf_token %}
+                {{form|crispy}}
+                <br>
+                <input type="submit" value="Update" class="btn btn-primary">
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock content %}
+    

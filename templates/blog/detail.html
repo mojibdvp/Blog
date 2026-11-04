@@ -21,7 +21,17 @@
                     {% for comment in BlogDetail.comments.all  %}
                         <li>
                             {{comment.writer}} : {{comment.comment}}
+                            <br>
+                            <br>
+                            {% if user == comment.writer %}
+                                <a href="{% url 'comment_edit' BlogDetail.pk comment.pk %}" class="btn btn-dark">edit</a>
+                                <a href="{% url 'comment_delete' BlogDetail.pk comment.pk %}" class="btn btn-dark">delete</a>
+                            {% endif %}
+                                
                         </li>
+                        <br>
+                        <hr>
+                        
                     {% endfor %}
                 </ul>
                 

@@ -13,4 +13,7 @@ urlpatterns = [
     path('new/', views.create_new_blog_view, name="new_blog"),
     path('<int:pk>/edit/', views.update_blog_view, name="update_blog"),
     path('<int:pk>/delete/', views.delete_blog_view, name="delete_blog"),
+    path('<int:pk>/comments/<int:cpk>/edit/', views.edit_comment_view, name="comment_edit"),
+    path('<int:pk>/comments/<int:cpk>/delete/', views.delete_comment_view, name="comment_delete"),
+    
 ]

@@ -1,8 +1,7 @@
 from django.shortcuts import render, get_object_or_404, redirect
-from django.http import HttpResponseRedirect, HttpResponseForbidden
-from .models import Post
+from django.http import HttpResponseRedirect, HttpResponseForbidden, HttpResponseNotAllowed
+from .models import Post, Comment
 from .forms import CommentForm, PostForm
-from django.urls import reverse
 from django.contrib.auth.decorators import login_required
 
 # Create your views here.
@@ -151,4 +150,37 @@ def delete_blog_view(request, pk):
             return redirect("blog_list")
         return render(request, "blog/delete.html")
     return HttpResponseForbidden()
+
+
+@login_required
+def edit_comment_view(request, cpk, pk):
+    comment = get_object_or_404(Comment, id=cpk, article_id=pk)
+    
+    if request.user != comment.writer:
+        return HttpResponseForbidden()
+    
+    form = CommentForm(request.POST or None, instance=comment)
+    
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        return redirect("blog_detail", pk)
+    return render(request, "blog/comment_edit.html", {"form": form})
+
+
+@login_required
+def delete_comment_view(request, cpk, pk):
+    comment = get_object_or_404(Comment, id=cpk, article_id=pk)
+
+    if request.user != comment.writer:
+        return HttpResponseForbidden()
+
+    if request.method == "GET":
+        return render(request, "blog/comment_delete.html", {"comment": comment})
+
+    if request.method == "POST":
+        comment.delete()
+        return redirect("blog_detail", pk=pk)
+
+    return HttpResponseNotAllowed(["GET", "POST"])
+
 
