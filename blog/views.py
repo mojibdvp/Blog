@@ -5,11 +5,6 @@ from .forms import CommentForm, PostForm
 from django.contrib.auth.decorators import login_required
 
 # Create your views here.
-'''class BlogListView(ListView):
-    model = Post
-    template_name = "blog/blog_list.html"
-    context_object_name = "Blogs"
-'''
 
 
 def blog_list_view(request):
@@ -19,40 +14,6 @@ def blog_list_view(request):
     }
     
     return render(request, "blog/blog_list.html", context)
-
-
-''' class BlogListDetailView(FormMixin, DetailView):
-    model = Post
-    template_name = 'blog/detail.html'
-    context_object_name = 'BlogDetail'
-    form_class = CommentForm
-    
-    def get_success_url(self):
-        return reverse("blog_detail", kwargs={"pk": self.object.id})
-    
-    def get_context_data(self, **kwargs):
-        context = super(BlogListDetailView, self).get_context_data(**kwargs)
-        #context['form'] = CommentForm(initial={'article':self.object, 'writer':self.request.user})
-        context.setdefault('form', self.get_form())
-        return context
-    
-    def post(self, *args, **kwargs):
-        self.object = self.get_object()
-        form = self.get_form()
-        if form.is_valid():
-            return self.form_valid(form)
-        else:
-            context = self.get_context_data()
-            context['form'] = form
-            return self.render_to_response(context)
-        
-    def form_valid(self, form):
-        comment = form.save(commit=False)
-        comment.article = self.object
-        comment.writer = self.request.user
-        comment.save()
-        return super(BlogListDetailView, self).form_valid(form)
-'''
 
 
 def blog_detail(request, pk):
@@ -80,15 +41,6 @@ def blog_detail(request, pk):
     return render(request, "blog/detail.html", context)
 
 
-'''class CreateNewBlogView(LoginRequiredMixin, CreateView):
-    model = Post
-    template_name = "blog/new_blog.html"
-    fields = ['title', 'structure',]
-    
-    def form_valid(self, form):
-        form.instance.author = self.request.user
-        return super().form_valid(form)'''
-
 @login_required
 def create_new_blog_view(request):
     if request.method == "POST":
@@ -106,17 +58,7 @@ def create_new_blog_view(request):
     }
     
     return render(request, "blog/new_blog.html", context)
-    
 
-
-'''class UpdateBlogView(LoginRequiredMixin, UserPassesTestMixin, UpdateView):
-    model = Post
-    template_name = "blog/update.html"
-    fields = ['title', 'structure']
-    
-    def test_func(self):
-            obj = self.get_object()
-            return obj.author == self.request.user'''
 
 @login_required
 def update_blog_view(request, pk):
@@ -130,16 +72,6 @@ def update_blog_view(request, pk):
         return render(request, "blog/update.html", {"form": form}) 
     return HttpResponseForbidden()
 
-
-'''class DeleteBlogView(LoginRequiredMixin, UserPassesTestMixin, DeleteView):
-
-    model = Post
-    template_name = "blog/delete.html"
-    success_url = reverse_lazy("blog_list")
-    
-    def test_func(self):
-        obj = self.get_object()
-        return obj.author == self.request.user'''        
 
 @login_required
 def delete_blog_view(request, pk):
