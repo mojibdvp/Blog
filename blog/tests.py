@@ -1,6 +1,7 @@
 from django.test import TestCase
 from accounts.models import CustomUser
 from .models import Comment, Post
+from django.urls import reverse
 
 # Create your tests here.
 
@@ -27,56 +28,157 @@ class PostTest(TestCase):
             comment="user2 comment",
             writer=self.user2)
 
-        self.comment2 = Comment.objects.create(
-                    article=self.article,
-                    comment="user2 second comment",
-                    writer=self.user2)
-
-    def test_comment_owner_access_to_edit(self):
+    def test_owner_have_access_to_edit_comment_page(self):
         logging = self.client.login(username="user2", password="@User2password")
         self.assertTrue(logging, "Login failed with correct credentials.")
-        response = self.client.get(f"/blog/{self.article.id}/comments/{self.comment.id}/edit/")
+        response = self.client.get(
+            reverse(
+                "comment_edit",
+                kwargs={
+                    "pk": self.article.id,
+                    "cpk": self.comment.id,
+                }
+            )
+        )
         self.assertEqual(response.status_code, 200)
         
-    def test_comment_owner_can_edit(self):
+    def test_owner_can_edit_comment(self):
         self.client.login(username="user2", password="@User2password")
-        response = self.client.post(f"/blog/{self.article.id}/comments/{self.comment.id}/edit/", {"comment":"new data"})
-        self.assertRedirects(response, f"/blog/{self.article.id}/")
+        response = self.client.post(
+            reverse(
+                "comment_edit",
+                kwargs={
+                    "pk": self.article.id,
+                    "cpk": self.comment.id,
+                }
+            ),
+            {"comment": "new data"}
+        )
+        self.assertRedirects(response, reverse("blog_detail", kwargs={"pk": self.article.id}))
         commentcontent = Comment.objects.get(id=self.comment.id).comment
         self.assertEqual(commentcontent, "new data")
 
-    def test_others_access_to_comment_edit(self):
+    def test_other_user_cannot_access_edit_comment_page(self):
         self.client.login(username="user3", password="@User3password")
-        response = self.client.get(f"/blog/{self.article.id}/comments/{self.comment.id}/edit/")
+        response = self.client.get(
+            reverse(
+                "comment_edit",
+                kwargs={
+                    "pk": self.article.id,
+                    "cpk": self.comment.id,
+                }
+            )
+        )
         self.assertEqual(response.status_code, 403)
         
-    def test_other_account_cant_edit(self):
+    def test_other_accounts_cannot_edit(self):
         self.client.login(username="user3", password="@User3password")
-        self.client.post(f"/blog/{self.article.id}/comments/{self.comment.id}/edit/", {"comment":"new data"})
+        response = self.client.post(
+                reverse(
+                    "comment_edit",
+                    kwargs={
+                        "pk": self.article.id,
+                        "cpk": self.comment.id,
+                    }
+                ),
+                {"comment": "new data"}
+            )        
         NewComment = Comment.objects.get(id=self.comment.id).comment
         self.assertNotEqual(NewComment, "new data")
+        self.assertEqual(response.status_code, 403)
 
-    def test_anonymous_access_to_comment_edit(self):
-        response = self.client.get(f"/blog/{self.article.id}/comments/{self.comment.id}/edit/")
-        self.assertRedirects(response, f"/accounts/login/?next=/blog/{self.article.id}/comments/{self.comment.id}/edit/")
+    def test_anonymous_have_access_to_edit_comment_page(self):
+        response = self.client.get(
+            reverse(
+                "comment_edit",
+                kwargs={
+                    "pk": self.article.id,
+                    "cpk": self.comment.id,
+                }
+            )
+        )
+        
+        login_url = reverse("login",)
+        edit_url = reverse(
+            "comment_edit",
+            kwargs={
+                "pk": self.article.id,
+                "cpk": self.comment.id,
+            }
+        )
+        self.assertRedirects(response, f"{login_url}?next={edit_url}")
 
-    def test_comment_owner_access_to_delete(self):
+    def test_owner_have_access_to_delete_comment_page(self):
         self.client.login(username="user2", password="@User2password")
-        response = self.client.get(f"/blog/{self.article.id}/comments/{self.comment.id}/delete/")
+        response = self.client.get(
+            reverse(
+                "comment_delete",
+                kwargs={
+                    "pk": self.article.id,
+                    "cpk": self.comment.id,
+                }
+            )
+        )
         self.assertEqual(response.status_code, 200)
 
-    def test_comment_owner_can_delete(self):
+    def test_owner_can_delete_comment(self):
         self.client.login(username="user2", password="@User2password")
-        response = self.client.post(f"/blog/{self.article.id}/comments/{self.comment.id}/delete/")
-        self.assertRedirects(response, f"/blog/{self.article.id}/")
+        response = self.client.post(
+            reverse(
+                "comment_delete",
+                kwargs={
+                    "pk": self.article.id,
+                    "cpk": self.comment.id,
+                }
+            )
+        )
+        self.assertRedirects(response, reverse("blog_detail", kwargs={"pk": self.article.id}))
         self.assertEqual(Comment.objects.filter(id=self.comment.id).exists(), False)
 
-    def test_others_cant_delete_comment(self):
+    def test_other_accounts_cannot_delete_comment(self):
         self.client.login(username="user3", password="@User3password")
-        response = self.client.post(f"/blog/{self.article.id}/comments/{self.comment2.id}/delete/")
+        response = self.client.post(
+            reverse(
+                "comment_delete",
+                kwargs={
+                    "pk": self.article.id,
+                    "cpk": self.comment.id,
+                }
+            )
+        )
         self.assertEqual(response.status_code, 403)
+
+    def test_anonymous_user_cannot_delete_comment(self):
+        response = self.client.post(
+            reverse(
+                "comment_delete",
+                kwargs={
+                    "pk": self.article.id,
+                    "cpk": self.comment.id,
+                }
+            )
+        )
+        
+        login_url = reverse("login")
+        edit_url = reverse(
+            "comment_delete",
+            kwargs={
+                "pk": self.article.id,
+                "cpk": self.comment.id,
+            }
+        )
+        
+        self.assertRedirects(response, f"{login_url}?next={edit_url}")
 
     def test_wrong_url_to_delete(self):
         self.client.login(username="user2", password="@User2password")
-        response = self.client.post(f"/blog/2/comments/{self.comment2.id}/delete/")
+        response = self.client.post(
+            reverse(
+                "comment_delete",
+                kwargs={
+                    "pk": self.article.id-1,
+                    "cpk": self.comment.id,
+                }
+            )
+        )
         self.assertEqual(response.status_code, 404)
