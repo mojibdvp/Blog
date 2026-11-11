@@ -14,13 +14,19 @@
                 <p>{{BlogDetail.structure}}</p>
                 <br><br>
                 <p style="font-size: 15px;">{{BlogDetail.date}}
-                <br>by {{BlogDetail.author}}
+                <br>by 
+                <a href="{% url 'general_profile' BlogDetail.author %}" style="text-decoration: none; color:inherit">
+                    <b>{{BlogDetail.author}}</b>
+                </a>
                 <hr>
                 </p>
                 <ul style="list-style-type: none;">
                     {% for comment in BlogDetail.comments.all  %}
                         <li>
-                            {{comment.writer}} : {{comment.comment}}
+                            <a href="{% url 'general_profile' comment.writer %}" style="text-decoration: none; color:inherit">
+                                <b>{{comment.writer}}:</b>
+                            </a>
+                            {{comment.comment}}
                             <br>
                             <br>
                             {% if user == comment.writer %}
