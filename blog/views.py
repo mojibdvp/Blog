@@ -1,18 +1,29 @@
 from django.shortcuts import render, get_object_or_404, redirect
-from django.http import HttpResponseRedirect, HttpResponseForbidden, HttpResponseNotAllowed
+from django.http import (
+    HttpResponseRedirect,
+    HttpResponseForbidden,
+    HttpResponseNotAllowed,
+)
 from .models import Post, Comment
 from .forms import CommentForm, PostForm
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
 
 # Create your views here.
 
 
 def blog_list_view(request):
-    blogs = Post.objects.all()
+    blogs = Post.objects.filter(title__icontains=request.GET.get("search" , '')).order_by("-id")
+    paginator = Paginator(blogs, 3)
+    query_params = request.GET.copy()
+    query_params.pop("page", None)
+    search = query_params.urlencode()
+    page_number = request.GET.get("page")
+    page_blogs = paginator.get_page(page_number)
     context = {
-        "Blogs": blogs,
-    }
-    
+        "Blogs": page_blogs,
+        "search": search,
+    }    
     return render(request, "blog/blog_list.html", context)
 
 

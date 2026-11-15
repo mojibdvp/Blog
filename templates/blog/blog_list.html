@@ -1,12 +1,31 @@
 {% extends 'base.html' %}
+{% load crispy_forms_tags %}
 
 {% block title %}
     Blog list
 {% endblock title %}
 
 {% block content %}
-    <ul class="list-group" style="list-style-type: none;">
+
+
+    <ul class="list-group" style="list-style-type: none">
+
+        <div class="container">
+            <div class="row">
+                <div class="col-4 mx-auto">
+                    <li>
+                        <form action="" method="get" class="d-flex" role="search">
+                            <input class="form-control me-2" name="search" type="text" placeholder="Search" aria-label="Search">
+                            <input class="btn btn-outline-success" type="submit">
+                        </form>
+                    </li>
+                </div>
+            </div>
+        </div>
+
+
         
+        <br>
         {% for post in Blogs %}
             <li class="col-4 mx-auto">
                 <a href="{{post.get_absolute_url}}" class="list-group-item list-group-item-action" 
@@ -14,15 +33,45 @@
                 
             </li>
         {% endfor %}
+        <nav aria-label="Page navigation example" class="mx-auto">
+            <ul class="pagination">
+
+                        {% if Blogs.has_previous %}
+                            <li class="pagination">
+                                <a href="?{{ search }}&page=1" class="page-link">&laquo; first</a>
+                            </li>
+                            <li class="pagination">
+                                <a href="?{{ search }}&page={{ Blogs.previous_page_number }}" class="page-link">previous</a>
+                            </li>
+                        {% endif %}
+                <li class="page-item">       
+                    <span class="current page-link">
+                        Page {{ Blogs.number }} of {{ Blogs.paginator.num_pages }}.
+                    </span>
+                </li>
+                <li class="page-item">
+                    {% if Blogs.has_next %}
+                        <li class="pagination">
+                            <a href="?{{ search }}&page={{ Blogs.next_page_number }}" class="page-link">next</a>
+                        </li>
+                        <li class="pagination">
+                            <a href="?{{ search }}&page={{ Blogs.paginator.num_pages }}" class="page-link">last &raquo;</a>
+                        </li>
+                    {% endif %}
+                </li>
+            </ul>
+        </nav>
         <br>
         {% if user.is_authenticated %}
             <li class="col-4 mx-auto">
                 <a href="/blog/new/" class="list-group-item list-group-item-action">create new blog</a>
             </li>
-        {% endif %}
-            
-            
+        {% endif %}        
     </ul> 
+    
+        
+
+
 
 {% endblock content %}
     

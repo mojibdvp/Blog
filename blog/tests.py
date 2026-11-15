@@ -22,6 +22,26 @@ class PostTest(TestCase):
             title="user2 article",
             structure="user2 article contebt",
             author=self.user2)
+        
+        self.article1 = Post.objects.create(
+                    title="user2 article 2",
+                    structure="user2 article contebt",
+                    author=self.user2)
+        
+        self.article2 = Post.objects.create(
+                    title="user2 article 3",
+                    structure="user2 article contebt",
+                    author=self.user2)
+        
+        self.article3 = Post.objects.create(
+                    title="user3 article",
+                    structure="user3 article contebt",
+                    author=self.user3)
+        
+        self.article4 = Post.objects.create(
+                            title="user3 article 2",
+                            structure="user3 article contebt",
+                            author=self.user3)
 
         self.comment = Comment.objects.create(
             article=self.article,
@@ -182,3 +202,75 @@ class PostTest(TestCase):
             )
         )
         self.assertEqual(response.status_code, 404)
+
+    def test_normal_blog_list(self):
+        response = self.client.get(
+            reverse(
+                "blog_list",
+            )
+        )
+        self.assertEqual(response.status_code, 200)
+    
+    def test_pagination_limits_number_of_blogs(self):
+        response = self.client.get(
+            reverse(
+                "blog_list",
+            ),
+        )
+        page_blogs = response.context['Blogs']
+        self.assertLessEqual(len(page_blogs.object_list), page_blogs.paginator.per_page)
+        
+    def test_page_2_show_different_posts(self):
+        page_1 = self.client.get(
+            reverse(
+                "blog_list",
+            ),
+            {"page": 1}
+        )
+        page_2 = self.client.get(
+            reverse(
+                "blog_list",
+            ),
+            {"page": 2}
+        )
+        page1_blogs = page_1.context["Blogs"].object_list
+        page2_blogs = page_2.context["Blogs"].object_list
+        self.assertNotEqual(page1_blogs, page2_blogs)
+    
+    def test_search_returns_matching_posts(self):
+        response = self.client.get(
+            reverse(
+                "blog_list",
+            ),
+            {'search': 'user3'},
+        )
+        search_result_blogs = Post.objects.filter(title__icontains='user3')
+        for post in search_result_blogs:
+            self.assertContains(response, post.title)
+        
+    def test_search_doesnot_return_unrelated_posts(self):
+        response = self.client.get(
+            reverse(
+                "blog_list",
+            ),
+            {'search': 'user3'},
+        )
+        search_result_blogs = Post.objects.filter(title__icontains='user2')
+
+        for post in search_result_blogs:
+            self.assertNotContains(response, post.title)
+        
+    def test_nonexistent_page_doesnot_crash_the_view(self):
+        response = self.client.get(
+            reverse(
+                "blog_list",
+            )
+        )
+        pages_number = response.context['Blogs'].paginator.num_pages
+        response = self.client.get(
+            reverse(
+                "blog_list",
+            ),
+            {'page': pages_number + 1},
+        )
+        self.assertEqual(response.status_code, 200)
