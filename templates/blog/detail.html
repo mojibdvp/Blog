@@ -9,19 +9,19 @@
     <div class="container">
         <div class="row">
             <div class="col-5 mx-auto">
-                <h1>{{BlogDetail.title}}</h1>
+                <h1>{{post.title}}</h1>
                 <hr>
-                <p>{{BlogDetail.structure}}</p>
+                <p>{{post.structure}}</p>
                 <br><br>
-                <p style="font-size: 15px;">{{BlogDetail.date}}
+                <p style="font-size: 15px;">{{post.date}}
                 <br>by 
-                <a href="{% url 'general_profile' BlogDetail.author %}" style="text-decoration: none; color:inherit">
-                    <b>{{BlogDetail.author}}</b>
+                <a href="{% url 'general_profile' post.author %}" style="text-decoration: none; color:inherit">
+                    <b>{{post.author}}</b>
                 </a>
                 <hr>
                 </p>
                 <ul style="list-style-type: none;">
-                    {% for comment in BlogDetail.comments.all  %}
+                    {% for comment in post.comments.all  %}
                         <li>
                             <a href="{% url 'general_profile' comment.writer %}" style="text-decoration: none; color:inherit">
                                 <b>{{comment.writer}}:</b>
@@ -30,8 +30,8 @@
                             <br>
                             <br>
                             {% if user == comment.writer %}
-                                <a href="{% url 'comment_edit' BlogDetail.pk comment.pk %}" class="btn btn-dark">edit</a>
-                                <a href="{% url 'comment_delete' BlogDetail.pk comment.pk %}" class="btn btn-dark">delete</a>
+                                <a href="{% url 'comment_edit' post.pk comment.pk %}" class="btn btn-dark">edit</a>
+                                <a href="{% url 'comment_delete' post.pk comment.pk %}" class="btn btn-dark">delete</a>
                             {% endif %}
                                 
                         </li>
@@ -41,9 +41,9 @@
                     {% endfor %}
                 </ul>
                 
-                {% if request.user == BlogDetail.author%}
-                    <button class="btn btn-primary"><a href="{% url 'update_blog' BlogDetail.id %}" style="text-decoration: none; color:  inherit">Update blog</a></button>
-                <button class="btn btn-primary"><a href="{% url 'delete_blog' BlogDetail.id %}" style="text-decoration:none; color: inherit">Delete blog</a></button>
+                {% if request.user == post.author%}
+                    <button class="btn btn-primary"><a href="{% url 'update_blog' post.id %}" style="text-decoration: none; color:  inherit">Update blog</a></button>
+                <button class="btn btn-primary"><a href="{% url 'delete_blog' post.id %}" style="text-decoration:none; color: inherit">Delete blog</a></button>
                 {% endif %}
                 <!--- <button class="btn btn-primary"><a href="{% url 'new_blog' %}" style="text-decoration:none; color: inherit">Create new blog</a></button> -->
                 <br>

@@ -13,7 +13,7 @@ from django.core.paginator import Paginator
 
 
 def blog_list_view(request):
-    blogs = Post.objects.filter(title__icontains=request.GET.get("search" , '')).order_by("-id")
+    blogs = Post.objects.select_related('author').filter(title__icontains=request.GET.get("search" , '')).order_by("-id")
     paginator = Paginator(blogs, 3)
     query_params = request.GET.copy()
     query_params.pop("page", None)
@@ -45,7 +45,7 @@ def blog_detail(request, pk):
         form = CommentForm()
             
     context = {
-        "BlogDetail": post,
+        "post": post,
         "form": form
     }
     
