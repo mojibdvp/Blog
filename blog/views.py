@@ -9,6 +9,7 @@ from .forms import CommentForm, PostForm
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Prefetch
+from accounts.models import CustomUser
 
 # Create your views here.
 
@@ -33,12 +34,16 @@ def blog_detail(request, pk):
         Post.objects.prefetch_related(
             Prefetch(
                 'comments',
-                queryset=Comment.objects.select_related('writer')
-            )
+                queryset=Comment.objects.select_related('writer'),
+            ),
         ),
         id=pk
     )
 
+    did_user_liked = False
+    if post.likes.contains(request.user):
+        did_user_liked = True
+    
     form = CommentForm()
 
     if request.method == "POST":
@@ -58,10 +63,21 @@ def blog_detail(request, pk):
 
     context = {
         "post": post,
-        "form": form
+        "form": form,
+        "did_user_liked": did_user_liked
     }
 
     return render(request, "blog/detail.html", context)
+
+@login_required
+def like_blog_view(request, pk):
+    post = Post.objects.get(id=pk)
+    if post.likes.contains(request.user):
+        post.likes.remove(request.user)
+    else:
+        post.likes.add(request.user)
+    return redirect("blog_detail", pk=pk)
+
 
 @login_required
 def create_new_blog_view(request):

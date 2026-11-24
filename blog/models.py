@@ -9,6 +9,7 @@ class Post(models.Model):
     structure = models.TextField()
     date = models.DateTimeField(auto_now_add=True)
     author = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    likes = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name='likes')
     
     def __str__(self):
         return self.title
