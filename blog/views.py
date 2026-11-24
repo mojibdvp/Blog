@@ -8,6 +8,7 @@ from .models import Post, Comment
 from .forms import CommentForm, PostForm
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
+from django.db.models import Prefetch
 
 # Create your views here.
 
@@ -28,29 +29,39 @@ def blog_list_view(request):
 
 
 def blog_detail(request, pk):
-    post = get_object_or_404(Post, id=pk)
+    post = get_object_or_404(
+        Post.objects.prefetch_related(
+            Prefetch(
+                'comments',
+                queryset=Comment.objects.select_related('writer')
+            )
+        ),
+        id=pk
+    )
+
     form = CommentForm()
+
     if request.method == "POST":
         if request.user.is_authenticated:
             form = CommentForm(request.POST)
+
             if form.is_valid():
                 obj = form.save(commit=False)
                 obj.article = post
                 obj.writer = request.user
                 obj.save()
+
                 return HttpResponseRedirect(request.path_info)
+
         else:
             return HttpResponseRedirect("/accounts/login/")
-    else:
-        form = CommentForm()
-            
+
     context = {
         "post": post,
         "form": form
     }
-    
-    return render(request, "blog/detail.html", context)
 
+    return render(request, "blog/detail.html", context)
 
 @login_required
 def create_new_blog_view(request):
