@@ -23,9 +23,9 @@
                     {% csrf_token %}
                     
                     {% if did_user_liked %}
-                        <button type="submit" class="btn btn-danger btn-sm">like</button>
+                        <button type="submit" class="btn btn-danger btn-sm">Unike</button>
                     {% else %}
-                        <button type="submit" class="btn btn-outline-secondary btn-sm">like</button>
+                        <button type="submit" class="btn btn-outline-danger btn-sm">like</button>
                     {% endif %}
 
                 </form>

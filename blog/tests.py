@@ -1,4 +1,4 @@
-from django.test import TestCase
+from django.test import TestCase, Client
 from accounts.models import CustomUser
 from .models import Comment, Post
 from django.urls import reverse
@@ -47,7 +47,9 @@ class PostTest(TestCase):
             article=self.article,
             comment="user2 comment",
             writer=self.user2)
-
+        
+    
+    #for comment part tests
     def test_owner_have_access_to_edit_comment_page(self):
         logging = self.client.login(username="user2", password="@User2password")
         self.assertTrue(logging, "Login failed with correct credentials.")
@@ -203,6 +205,7 @@ class PostTest(TestCase):
         )
         self.assertEqual(response.status_code, 404)
 
+    #blogs, pagination and search test part
     def test_normal_blog_list(self):
         response = self.client.get(
             reverse(
@@ -274,3 +277,111 @@ class PostTest(TestCase):
             {'page': pages_number + 1},
         )
         self.assertEqual(response.status_code, 200)
+    
+    #like tests part
+    def test_anonymous_user_cannot_like(self):
+        response = self.client.get(
+            reverse(
+                'like_blog',
+                kwargs={
+                    'pk': self.article.id
+                }
+            )
+        )
+        self.assertRedirects(response, f"{reverse('login')}?next={reverse('like_blog', args=[self.article.id])}")
+        
+    def test_authenticated_user_can_like(self):
+        self.client.login(username="user2", password="@User2password")
+        response = self.client.post(
+            reverse(
+                'like_blog',
+                kwargs={
+                    'pk': self.article.id,
+                }
+            )
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(self.user2, self.article.likes.all())
+        
+    def test_authenticated_user_can_unlike(self):
+        self.client.login(username="user2", password="@User2password")
+        response = self.client.post(
+            reverse(
+                'like_blog',
+                kwargs={
+                    'pk': self.article.id,
+                }
+            )
+        )
+        self.assertEqual(response.status_code, 302)
+        response = self.client.post(
+            reverse(
+                'like_blog',
+                kwargs={
+                    'pk': self.article.id,
+                }
+            )
+        )
+        self.assertNotIn(self.user2, self.article.likes.all())
+        
+    def test_multiple_users_can_like_the_same_blog_independently(self):
+        client1 = Client()
+        client2 = Client()
+        client1.login(username="user2", password="@User2password")
+        client2.login(username="user3", password="@User3password")
+        response1 = client1.post(
+            reverse(
+                'like_blog',
+                kwargs={
+                    'pk': self.article.id
+                }
+            )
+        )
+        response2 = client2.post(
+            reverse(
+                'like_blog',
+                kwargs={
+                    'pk': self.article.id
+                }
+            )
+        )
+        self.assertEqual(response1.status_code, 302)
+        self.assertEqual(response2.status_code, 302)
+        self.assertIn(self.user2, self.article.likes.all())
+        self.assertIn(self.user3, self.article.likes.all())
+        
+    def test_one__user_unliking_doesnot_remove_another_users_like(self):
+        self.client.login(username="user2", password="@User2password")
+        response = self.client.post(
+            reverse(
+                'like_blog',
+                kwargs={
+                    'pk': self.article.id,
+                }
+            )
+        )
+        self.assertEqual(response.status_code, 302)
+        self.client.logout()
+        self.client.login(username="user3", password="@User3password")
+        response = self.client.post(
+            reverse(
+                'like_blog',
+                kwargs={
+                    'pk': self.article.id,
+                }
+            )
+        )
+        self.assertEqual(response.status_code, 302)
+        response = self.client.post(
+            reverse(
+                'like_blog',
+                kwargs={
+                    'pk': self.article.id,
+                }
+            )
+        )
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(self.user2, self.article.likes.all())
+        
+    def test_sth(self):
+        pass

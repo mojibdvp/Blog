@@ -41,7 +41,7 @@ def blog_detail(request, pk):
     )
 
     did_user_liked = False
-    if post.likes.contains(request.user):
+    if request.user.is_authenticated and post.likes.contains(request.user):
         did_user_liked = True
     
     form = CommentForm()
@@ -71,7 +71,7 @@ def blog_detail(request, pk):
 
 @login_required
 def like_blog_view(request, pk):
-    post = Post.objects.get(id=pk)
+    post = get_object_or_404(Post, id=pk)
     if post.likes.contains(request.user):
         post.likes.remove(request.user)
     else:
