@@ -9,7 +9,8 @@ class CommentInline(admin.StackedInline):
 
 class ArticleAdmin(admin.ModelAdmin):
     inlines = [CommentInline]
+    prepopulated_fields = {'slug': ('title',)}
     
 
-admin.site.register( Post ,ArticleAdmin)
+admin.site.register(Post, ArticleAdmin)
 admin.site.register(Comment)

@@ -4,6 +4,7 @@ from .models import Comment, Post
 from django.contrib import messages
 from django.contrib.messages.test import MessagesTestMixin
 from django.urls import reverse
+from django.utils.text import slugify
 
 # Create your tests here.
 
@@ -23,27 +24,32 @@ class PostTest(MessagesTestMixin, TestCase):
         self.article = Post.objects.create(
             title="user2 article",
             structure="user2 article contebt",
-            author=self.user2)
-        
+            author=self.user2,
+            )
+
         self.article1 = Post.objects.create(
-                    title="user2 article 2",
-                    structure="user2 article contebt",
-                    author=self.user2)
-        
+            title="user2 article 2",
+            structure="user2 article contebt",
+            author=self.user2,
+            )
+
         self.article2 = Post.objects.create(
-                    title="user2 article 3",
-                    structure="user2 article contebt",
-                    author=self.user2)
+            title="user2 article 3",
+            structure="user2 article contebt",
+            author=self.user2,
+            )
         
         self.article3 = Post.objects.create(
-                    title="user3 article",
-                    structure="user3 article contebt",
-                    author=self.user3)
+            title="user3 article",
+            structure="user3 article contebt",
+            author=self.user3,
+            )
         
         self.article4 = Post.objects.create(
-                            title="user3 article 2",
-                            structure="user3 article contebt",
-                            author=self.user3)
+            title="user3 article 2",
+            structure="user3 article contebt",
+            author=self.user3,
+            )
 
         self.comment = Comment.objects.create(
             article=self.article,
@@ -59,7 +65,8 @@ class PostTest(MessagesTestMixin, TestCase):
             reverse(
                 "comment_edit",
                 kwargs={
-                    "pk": self.article.id,
+                    "username": self.article.author,
+                    "slug": self.article.slug,
                     "cpk": self.comment.id,
                 }
             )
@@ -72,13 +79,23 @@ class PostTest(MessagesTestMixin, TestCase):
             reverse(
                 "comment_edit",
                 kwargs={
-                    "pk": self.article.id,
+                    "username": self.user2.username,
+                    "slug": self.article.slug,
                     "cpk": self.comment.id,
                 }
             ),
             {"comment": "new data"}
         )
-        self.assertRedirects(response, reverse("blog_detail", kwargs={"pk": self.article.id}))
+        self.assertRedirects(
+            response, 
+            reverse(
+                "blog_detail",
+                kwargs={
+                    "username": self.article.author,
+                    "slug": self.article.slug,
+                }
+            )
+        )
         commentcontent = Comment.objects.get(id=self.comment.id).comment
         self.assertEqual(commentcontent, "new data")
 
@@ -88,7 +105,8 @@ class PostTest(MessagesTestMixin, TestCase):
             reverse(
                 "comment_edit",
                 kwargs={
-                    "pk": self.article.id,
+                    "username": self.article.author,
+                    "slug": self.article.slug,
                     "cpk": self.comment.id,
                 }
             )
@@ -101,7 +119,8 @@ class PostTest(MessagesTestMixin, TestCase):
                 reverse(
                     "comment_edit",
                     kwargs={
-                        "pk": self.article.id,
+                        "username": self.article.author,
+                        "slug": self.article.slug,
                         "cpk": self.comment.id,
                     }
                 ),
@@ -116,7 +135,8 @@ class PostTest(MessagesTestMixin, TestCase):
             reverse(
                 "comment_edit",
                 kwargs={
-                    "pk": self.article.id,
+                    "username": self.article.author,
+                    "slug": self.article.slug,
                     "cpk": self.comment.id,
                 }
             )
@@ -126,7 +146,8 @@ class PostTest(MessagesTestMixin, TestCase):
         edit_url = reverse(
             "comment_edit",
             kwargs={
-                "pk": self.article.id,
+                "username": self.article.author,
+                "slug": self.article.slug,
                 "cpk": self.comment.id,
             }
         )
@@ -138,7 +159,8 @@ class PostTest(MessagesTestMixin, TestCase):
             reverse(
                 "comment_delete",
                 kwargs={
-                    "pk": self.article.id,
+                    "username": self.article.author,
+                    "slug": self.article.slug,
                     "cpk": self.comment.id,
                 }
             )
@@ -151,12 +173,22 @@ class PostTest(MessagesTestMixin, TestCase):
             reverse(
                 "comment_delete",
                 kwargs={
-                    "pk": self.article.id,
+                    "username": self.article.author,
+                    "slug": self.article.slug,
                     "cpk": self.comment.id,
                 }
             )
         )
-        self.assertRedirects(response, reverse("blog_detail", kwargs={"pk": self.article.id}))
+        self.assertRedirects(
+            response,
+            reverse(
+                "blog_detail",
+                kwargs={
+                    "username": self.article.author,
+                    "slug": self.article.slug,
+                }
+            )
+        )
         self.assertEqual(Comment.objects.filter(id=self.comment.id).exists(), False)
 
     def test_other_accounts_cannot_delete_comment(self):
@@ -165,7 +197,8 @@ class PostTest(MessagesTestMixin, TestCase):
             reverse(
                 "comment_delete",
                 kwargs={
-                    "pk": self.article.id,
+                    "username": self.article.author,
+                    "slug": self.article.slug,
                     "cpk": self.comment.id,
                 }
             )
@@ -177,7 +210,8 @@ class PostTest(MessagesTestMixin, TestCase):
             reverse(
                 "comment_delete",
                 kwargs={
-                    "pk": self.article.id,
+                    "username": self.article.author,
+                    "slug": self.article.slug,
                     "cpk": self.comment.id,
                 }
             )
@@ -187,8 +221,9 @@ class PostTest(MessagesTestMixin, TestCase):
         edit_url = reverse(
             "comment_delete",
             kwargs={
-                "pk": self.article.id,
-                "cpk": self.comment.id,
+                "username": self.article.author.username,
+                "slug": self.article.slug,
+                "cpk": self.article.id,
             }
         )
         
@@ -200,8 +235,9 @@ class PostTest(MessagesTestMixin, TestCase):
             reverse(
                 "comment_delete",
                 kwargs={
-                    "pk": self.article.id-1,
-                    "cpk": self.comment.id,
+                    "username": self.article.author,
+                    "slug": self.article.slug,
+                    "cpk": self.comment.id + 1,
                 }
             )
         )
@@ -286,11 +322,22 @@ class PostTest(MessagesTestMixin, TestCase):
             reverse(
                 'like_blog',
                 kwargs={
-                    'pk': self.article.id
+                    "username": self.article.author,
+                    "slug": self.article.slug,
                 }
             )
         )
-        self.assertRedirects(response, f"{reverse('login')}?next={reverse('like_blog', args=[self.article.id])}")
+        self.assertRedirects(response,
+            f"{reverse('login')}?next={
+                reverse(
+                    'like_blog',
+                    kwargs={
+                        "username": self.article.author,
+                        "slug": self.article.slug,
+                    }
+                )
+            }"
+        )
         
     def test_authenticated_user_can_like(self):
         self.client.login(username="user2", password="@User2password")
@@ -298,7 +345,8 @@ class PostTest(MessagesTestMixin, TestCase):
             reverse(
                 'like_blog',
                 kwargs={
-                    'pk': self.article.id,
+                    "username": self.article.author,
+                    "slug": self.article.slug,
                 }
             )
         )
@@ -311,7 +359,8 @@ class PostTest(MessagesTestMixin, TestCase):
             reverse(
                 'like_blog',
                 kwargs={
-                    'pk': self.article.id,
+                    "username": self.article.author,
+                    "slug": self.article.slug,
                 }
             )
         )
@@ -320,7 +369,8 @@ class PostTest(MessagesTestMixin, TestCase):
             reverse(
                 'like_blog',
                 kwargs={
-                    'pk': self.article.id,
+                    "username": self.article.author,
+                    "slug": self.article.slug,
                 }
             )
         )
@@ -335,7 +385,8 @@ class PostTest(MessagesTestMixin, TestCase):
             reverse(
                 'like_blog',
                 kwargs={
-                    'pk': self.article.id
+                    "username": self.article.author,
+                    "slug": self.article.slug,
                 }
             )
         )
@@ -343,7 +394,8 @@ class PostTest(MessagesTestMixin, TestCase):
             reverse(
                 'like_blog',
                 kwargs={
-                    'pk': self.article.id
+                    "username": self.article.author,
+                    "slug": self.article.slug,
                 }
             )
         )
@@ -352,13 +404,14 @@ class PostTest(MessagesTestMixin, TestCase):
         self.assertIn(self.user2, self.article.likes.all())
         self.assertIn(self.user3, self.article.likes.all())
         
-    def test_one__user_unliking_doesnot_remove_another_users_like(self):
+    def test_one_user_unliking_doesnot_remove_another_users_like(self):
         self.client.login(username="user2", password="@User2password")
         response = self.client.post(
             reverse(
                 'like_blog',
                 kwargs={
-                    'pk': self.article.id,
+                    "username": self.article.author,
+                    "slug": self.article.slug,
                 }
             )
         )
@@ -369,7 +422,8 @@ class PostTest(MessagesTestMixin, TestCase):
             reverse(
                 'like_blog',
                 kwargs={
-                    'pk': self.article.id,
+                    "username": self.article.author,
+                    "slug": self.article.slug,
                 }
             )
         )
@@ -378,7 +432,8 @@ class PostTest(MessagesTestMixin, TestCase):
             reverse(
                 'like_blog',
                 kwargs={
-                    'pk': self.article.id,
+                    "username": self.article.author,
+                    "slug": self.article.slug,
                 }
             )
         )
@@ -408,9 +463,12 @@ class PostTest(MessagesTestMixin, TestCase):
         response = self.client.post(
             reverse(
                 'update_blog',
-                kwargs={'pk': self.article.id}
+                kwargs={
+                    "username": self.article.author,
+                    "slug": self.article.slug,
+                }
             ),
-            data
+            data,
         )
         MessagesTestMixin.assertMessages(
             self,
@@ -420,7 +478,15 @@ class PostTest(MessagesTestMixin, TestCase):
     
     def test_page_displays_right_message_after_delete_blog(self):
         self.client.login(username="user2", password="@User2password")
-        response = self.client.post(reverse('delete_blog', kwargs={'pk': self.article.id}))
+        response = self.client.post(
+            reverse(
+                'delete_blog',
+                kwargs={
+                    "username": self.article.author,
+                    "slug": self.article.slug,
+                }
+            )
+        )
         MessagesTestMixin.assertMessages(
             self,
             response,
@@ -435,7 +501,10 @@ class PostTest(MessagesTestMixin, TestCase):
         response = self.client.post(
             reverse(
                 'blog_detail',
-                kwargs={'pk': self.article.id}
+                kwargs={
+                    "username": self.article.author,
+                    "slug": self.article.slug,
+                }
             ),
             data
         )
@@ -451,8 +520,9 @@ class PostTest(MessagesTestMixin, TestCase):
             reverse(
                 'comment_delete',
                 kwargs={
-                    'pk': self.article.id,
-                    'cpk': self.comment.id,
+                    "username": self.article.author,
+                    "slug": self.article.slug,
+                    "cpk": self.article.id,
                 }
             )
         )
@@ -462,14 +532,14 @@ class PostTest(MessagesTestMixin, TestCase):
             [messages.Message(messages.SUCCESS, 'Comment deleted successfully.')]
         )
     
-    
     def test_page_display_right_messsage_after_like(self):
         self.client.login(username="user2", password="@User2password")
         response = self.client.post(
             reverse(
                 'like_blog',
                 kwargs={
-                    'pk': self.article.id,
+                    "username": self.article.author,
+                    "slug": self.article.slug,
                 }
             )
         )
@@ -486,7 +556,8 @@ class PostTest(MessagesTestMixin, TestCase):
             reverse(
                 'like_blog',
                 kwargs={
-                    'pk': self.article.id,
+                    "username": self.article.author,
+                    "slug": self.article.slug,
                 }
             ),
             follow=True
@@ -495,7 +566,8 @@ class PostTest(MessagesTestMixin, TestCase):
             reverse(
                 'like_blog',
                 kwargs={
-                    'pk': self.article.id,
+                    "username": self.article.author,
+                    "slug": self.article.slug,
                 }
             ),
 
@@ -506,3 +578,88 @@ class PostTest(MessagesTestMixin, TestCase):
             [messages.Message(messages.SUCCESS, 'You have Unliked the post successfully')]
         )
     
+    #slug test part
+    def test_page_gets_slug(self):
+        response = self.client.get(
+            reverse(
+                'blog_detail',
+                kwargs={
+                    "username": self.article.author,
+                    "slug": self.article.slug,
+                }
+            )
+        )
+        slug = response.context["post"].slug
+        self.assertEqual(slug, 200)
+        
+    def test_slug_of_page_is_based_on_title(self):
+        response = self.client.get(
+            reverse(
+                'blog_detail',
+                kwargs={
+                    "username": self.article.author,
+                    "slug": self.article.slug,
+                }
+            )
+        )
+        post = response.context["post"]
+        self.assertEqual(post.slug, slugify(post.title))
+        
+    def test_detail_page_works_using_the_slug(self):
+        response = self.client.get(
+            reverse(
+                'blog_detail',
+                kwargs={
+                    "username": self.article.author,
+                    "slug": self.article.slug,
+                }
+            )
+        )
+        self.assertEqual(response.status_code, 200)
+        
+    def test_an_invalid_slug_returns_404(self):
+        response = self.client.get(
+            reverse(
+                'blog_detail',
+                kwargs={
+                    "username": self.article.author.username + 'random-text',
+                    "slug": self.article.slug,
+                }
+            )
+        )
+        self.assertEqual(response.status_code, 404)
+        
+    def test_duplicate_titles_donot_produce_duplicate_slugs(self):
+        self.client.login(username="user2", password="@User2password")
+        data1 = {
+            "title": "same title",
+            "structure": "random text",
+        }
+        data2 = {
+            "title": "same title",
+            "structure": "random text 2",
+        }
+        
+        self.client.post(reverse("new_blog",),data1)
+        self.client.post(reverse("new_blog",),data2)
+        
+        posts = Post.objects.select_related("author").filter(author=self.user2).order_by('id')[:2]
+        
+        self.assertNotEqual(posts[0].slug, posts[1].slug)
+        
+    def test_page_is_reachable_from_general_user_profile(self):
+        response = self.client.get(
+            reverse(
+                "general_profile",
+                kwargs={
+                    "username": self.user2.username,
+                }
+            )
+        )
+        posts = Post.objects.filter(author__username=self.user2)
+        for post in posts:
+            response2 = self.client.get(post.get_absolute_url())
+            self.assertContains(response, post.get_absolute_url())
+            self.assertEqual(response2.status_code, 200)
+            
+        

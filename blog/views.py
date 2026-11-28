@@ -30,7 +30,7 @@ def blog_list_view(request):
     return render(request, "blog/blog_list.html", context)
 
 
-def blog_detail(request, pk):
+def blog_detail(request, username, slug):
     post = get_object_or_404(
         Post.objects.prefetch_related(
             Prefetch(
@@ -38,7 +38,9 @@ def blog_detail(request, pk):
                 queryset=Comment.objects.select_related('writer'),
             ),
         ),
-        id=pk
+        author__username=username,
+        slug=slug
+        
     )
 
     did_user_liked = False
@@ -71,15 +73,15 @@ def blog_detail(request, pk):
     return render(request, "blog/detail.html", context)
 
 @login_required
-def like_blog_view(request, pk):
-    post = get_object_or_404(Post, id=pk)
+def like_blog_view(request, username, slug):
+    post = get_object_or_404(Post, author__username=username, slug=slug)
     if post.likes.contains(request.user):
         post.likes.remove(request.user)
         messages.success(request, "You have Unliked the post successfully")
     else:
         post.likes.add(request.user)
         messages.success(request, "You have liked the post successfully")
-    return redirect("blog_detail", pk=pk)
+    return redirect("blog_detail", username=username, slug=slug)
 
 
 @login_required
@@ -103,22 +105,22 @@ def create_new_blog_view(request):
 
 
 @login_required
-def update_blog_view(request, pk):
-    post = get_object_or_404(Post, id=pk)
+def update_blog_view(request, username, slug):
+    post = get_object_or_404(Post, author__username=username, slug=slug)
     if post.author == request.user: 
         form = PostForm(request.POST or None, instance=post)
         if request.method == "POST":
             if form.is_valid():
                 form.save()
                 messages.success(request, "Blog updated successfully.")
-                return redirect("blog_detail", pk)
+                return redirect("blog_detail", username=username, slug=slug)
         return render(request, "blog/update.html", {"form": form}) 
     return HttpResponseForbidden()
 
 
 @login_required
-def delete_blog_view(request, pk):
-    obj = get_object_or_404(Post, id=pk)
+def delete_blog_view(request, username, slug):
+    obj = get_object_or_404(Post, author__username=username, slug=slug)
     if obj.author == request.user:
         if request.method == "POST":
             obj.delete()
@@ -129,8 +131,8 @@ def delete_blog_view(request, pk):
 
 
 @login_required
-def edit_comment_view(request, cpk, pk):
-    comment = get_object_or_404(Comment, id=cpk, article_id=pk)
+def edit_comment_view(request, cpk, username, slug):
+    comment = get_object_or_404(Comment, id=cpk, article__author__username=username, article__slug=slug)
     
     if request.user != comment.writer:
         return HttpResponseForbidden()
@@ -140,13 +142,13 @@ def edit_comment_view(request, cpk, pk):
     if request.method == "POST" and form.is_valid():
         form.save()
         messages.success(request, "Comment updated successfully.")
-        return redirect("blog_detail", pk)
+        return redirect("blog_detail", username=username, slug=slug)
     return render(request, "blog/comment_edit.html", {"form": form})
 
 
 @login_required
-def delete_comment_view(request, cpk, pk):
-    comment = get_object_or_404(Comment, id=cpk, article_id=pk)
+def delete_comment_view(request, cpk, username, slug):
+    comment = get_object_or_404(Comment, id=cpk, article__author__username=username, article__slug=slug)
 
     if request.user != comment.writer:
         return HttpResponseForbidden()
@@ -157,8 +159,9 @@ def delete_comment_view(request, cpk, pk):
     if request.method == "POST":
         comment.delete()
         messages.success(request, "Comment deleted successfully.")
-        return redirect("blog_detail", pk=pk)
+        return redirect("blog_detail", username=username, slug=slug)
 
     return HttpResponseNotAllowed(["GET", "POST"])
 
-
+def general_profile_view(request, username):
+    return redirect(f'/accounts/profile/{username}/')

@@ -22,7 +22,7 @@
                     <b>{{post.author}}</b>
                 </a>
                 <br>
-                <form action="{% url 'like_blog' post.id %}" method="post">
+                <form action="{% url 'like_blog' post.author post.slug %}" method="post">
                     {% csrf_token %}
                     
                     {% if did_user_liked %}
@@ -45,8 +45,8 @@
                             <br>
                             <br>
                             {% if user == comment.writer %}
-                                <a href="{% url 'comment_edit' post.pk comment.pk %}" class="btn btn-dark">edit</a>
-                                <a href="{% url 'comment_delete' post.pk comment.pk %}" class="btn btn-dark">delete</a>
+                                <a href="{% url 'comment_edit' post.author post.slug comment.pk %}" class="btn btn-dark">edit</a>
+                                <a href="{% url 'comment_delete' post.author.username post.slug comment.pk %}" class="btn btn-dark">delete</a>
                             {% endif %}
                                 
                         </li>
@@ -57,8 +57,8 @@
                 </ul>
                 
                 {% if request.user == post.author%}
-                    <button class="btn btn-primary"><a href="{% url 'update_blog' post.id %}" style="text-decoration: none; color:  inherit">Update blog</a></button>
-                <button class="btn btn-primary"><a href="{% url 'delete_blog' post.id %}" style="text-decoration:none; color: inherit">Delete blog</a></button>
+                    <button class="btn btn-primary"><a href="{% url 'update_blog' post.author post.slug %}" style="text-decoration: none; color:  inherit">Update blog</a></button>
+                <button class="btn btn-primary"><a href="{% url 'delete_blog' post.author post.slug %}" style="text-decoration:none; color: inherit">Delete blog</a></button>
                 {% endif %}
                 <!--- <button class="btn btn-primary"><a href="{% url 'new_blog' %}" style="text-decoration:none; color: inherit">Create new blog</a></button> -->
                 <br>
