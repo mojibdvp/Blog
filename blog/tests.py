@@ -386,7 +386,84 @@ class PostTest(MessagesTestMixin, TestCase):
         self.assertIn(self.user2, self.article.likes.all())
         
     #message test part
-    def test_page_displays_right_message(self):
+    def test_page_displays_right_message_after_create_blog(self):
+        self.client.login(username="user2", password="@User2password")
+        data = {
+            'title': 'newuser',
+            'structure': 'a-very-strong-password-123', 
+        }
+        response = self.client.post(reverse('new_blog'), data)
+        MessagesTestMixin.assertMessages(
+            self,
+            response,
+            [messages.Message(messages.SUCCESS, 'Blog created successfully.')]
+        )
+    
+    def test_page_displays_right_message_after_update_blog(self):
+        self.client.login(username="user2", password="@User2password")
+        data = {
+            'title': 'new title',
+            'structure': 'new body',
+        }
+        response = self.client.post(
+            reverse(
+                'update_blog',
+                kwargs={'pk': self.article.id}
+            ),
+            data
+        )
+        MessagesTestMixin.assertMessages(
+            self,
+            response,
+            [messages.Message(messages.SUCCESS, 'Blog updated successfully.')]
+        )
+    
+    def test_page_displays_right_message_after_delete_blog(self):
+        self.client.login(username="user2", password="@User2password")
+        response = self.client.post(reverse('delete_blog', kwargs={'pk': self.article.id}))
+        MessagesTestMixin.assertMessages(
+            self,
+            response,
+            [messages.Message(messages.SUCCESS, 'Blog deleted successfully.')]
+        )
+        
+    def test_page_displays_right_message_after_add_comment(self):
+        self.client.login(username="user2", password="@User2password")
+        data = {
+            'comment': 'new cooment'
+        }
+        response = self.client.post(
+            reverse(
+                'blog_detail',
+                kwargs={'pk': self.article.id}
+            ),
+            data
+        )
+        MessagesTestMixin.assertMessages(
+            self,
+            response,
+            [messages.Message(messages.SUCCESS, 'Comment added successfully.')]
+        )
+
+    def test_page_displays_right_message_after_delete_comment(self):
+        self.client.login(username="user2", password="@User2password")
+        response = self.client.post(
+            reverse(
+                'comment_delete',
+                kwargs={
+                    'pk': self.article.id,
+                    'cpk': self.comment.id,
+                }
+            )
+        )
+        MessagesTestMixin.assertMessages(
+            self,
+            response,
+            [messages.Message(messages.SUCCESS, 'Comment deleted successfully.')]
+        )
+    
+    
+    def test_page_display_right_messsage_after_like(self):
         self.client.login(username="user2", password="@User2password")
         response = self.client.post(
             reverse(
@@ -402,3 +479,30 @@ class PostTest(MessagesTestMixin, TestCase):
             response,
             [messages.Message(messages.SUCCESS, 'You have liked the post successfully')]
         )
+    
+    def test_page_display_right_messsage_after_ulike(self):
+        self.client.login(username="user2", password="@User2password")
+        response = self.client.post(
+            reverse(
+                'like_blog',
+                kwargs={
+                    'pk': self.article.id,
+                }
+            ),
+            follow=True
+        )
+        response = self.client.post(
+            reverse(
+                'like_blog',
+                kwargs={
+                    'pk': self.article.id,
+                }
+            ),
+
+        )
+        MessagesTestMixin.assertMessages(
+            self,
+            response,
+            [messages.Message(messages.SUCCESS, 'You have Unliked the post successfully')]
+        )
+    
