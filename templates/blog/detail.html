@@ -6,6 +6,9 @@
 {% endblock title %}
 
 {% block content %}
+
+
+
     <div class="container">
         <div class="row">
             <div class="col-5 mx-auto">
@@ -23,7 +26,7 @@
                     {% csrf_token %}
                     
                     {% if did_user_liked %}
-                        <button type="submit" class="btn btn-danger btn-sm">Unike</button>
+                        <button type="submit" class="btn btn-danger btn-sm">Unlike</button>
                     {% else %}
                         <button type="submit" class="btn btn-outline-danger btn-sm">like</button>
                     {% endif %}

@@ -1,12 +1,14 @@
 from django.test import TestCase, Client
 from accounts.models import CustomUser
 from .models import Comment, Post
+from django.contrib import messages
+from django.contrib.messages.test import MessagesTestMixin
 from django.urls import reverse
 
 # Create your tests here.
 
 
-class PostTest(TestCase):
+class PostTest(MessagesTestMixin, TestCase):
     def setUp(self):
         self.user2 = CustomUser.objects.create_user(
             username="user2",
@@ -383,5 +385,20 @@ class PostTest(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertIn(self.user2, self.article.likes.all())
         
-    def test_sth(self):
-        pass
+    #message test part
+    def test_page_displays_right_message(self):
+        self.client.login(username="user2", password="@User2password")
+        response = self.client.post(
+            reverse(
+                'like_blog',
+                kwargs={
+                    'pk': self.article.id,
+                }
+            )
+        )
+
+        MessagesTestMixin.assertMessages(
+            self,
+            response,
+            [messages.Message(messages.SUCCESS, 'You have liked the post successfully')]
+        )

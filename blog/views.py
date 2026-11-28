@@ -9,7 +9,7 @@ from .forms import CommentForm, PostForm
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Prefetch
-from accounts.models import CustomUser
+from django.contrib import messages
 
 # Create your views here.
 
@@ -26,6 +26,7 @@ def blog_list_view(request):
         "Blogs": page_blogs,
         "search": search,
     }    
+    
     return render(request, "blog/blog_list.html", context)
 
 
@@ -55,16 +56,16 @@ def blog_detail(request, pk):
                 obj.article = post
                 obj.writer = request.user
                 obj.save()
-
+                messages.success(request, "Comment added successfully.")
                 return HttpResponseRedirect(request.path_info)
 
         else:
             return HttpResponseRedirect("/accounts/login/")
-
+        
     context = {
         "post": post,
         "form": form,
-        "did_user_liked": did_user_liked
+        "did_user_liked": did_user_liked,
     }
 
     return render(request, "blog/detail.html", context)
@@ -74,8 +75,10 @@ def like_blog_view(request, pk):
     post = get_object_or_404(Post, id=pk)
     if post.likes.contains(request.user):
         post.likes.remove(request.user)
+        messages.success(request, "You have Unliked the post successfully")
     else:
         post.likes.add(request.user)
+        messages.success(request, "You have liked the post successfully")
     return redirect("blog_detail", pk=pk)
 
 
@@ -87,6 +90,7 @@ def create_new_blog_view(request):
             post = form.save(commit=False)
             post.author = request.user
             post.save()
+            messages.success(request, "Blog created successfully.")
             return redirect("blog_list")
     else:
         form = PostForm()
@@ -106,6 +110,7 @@ def update_blog_view(request, pk):
         if request.method == "POST":
             if form.is_valid():
                 form.save()
+                messages.success(request, "Blog updated successfully.")
                 return redirect("blog_detail", pk)
         return render(request, "blog/update.html", {"form": form}) 
     return HttpResponseForbidden()
@@ -117,6 +122,7 @@ def delete_blog_view(request, pk):
     if obj.author == request.user:
         if request.method == "POST":
             obj.delete()
+            messages.success(request, "Blog deleted successfully.")
             return redirect("blog_list")
         return render(request, "blog/delete.html")
     return HttpResponseForbidden()
@@ -133,6 +139,7 @@ def edit_comment_view(request, cpk, pk):
     
     if request.method == "POST" and form.is_valid():
         form.save()
+        messages.success(request, "Comment updated successfully.")
         return redirect("blog_detail", pk)
     return render(request, "blog/comment_edit.html", {"form": form})
 
@@ -149,6 +156,7 @@ def delete_comment_view(request, cpk, pk):
 
     if request.method == "POST":
         comment.delete()
+        messages.success(request, "Comment deleted successfully.")
         return redirect("blog_detail", pk=pk)
 
     return HttpResponseNotAllowed(["GET", "POST"])
