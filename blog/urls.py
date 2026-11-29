@@ -16,6 +16,6 @@ urlpatterns = [
     path('<username>/<slug:slug>/comments/<int:cpk>/edit/', views.edit_comment_view, name="comment_edit"),
     path('<username>/<slug:slug>/comments/<int:cpk>/delete/', views.delete_comment_view, name="comment_delete"),
     path('<username>/<slug:slug>/like/', views.like_blog_view, name="like_blog"),
-    path('<username>/', views.general_profile_view, name="general_profile"),
+    path('<username>/', views.general_profile_view, name="blog_general_profile"),
     
 ]

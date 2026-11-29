@@ -10,6 +10,7 @@ from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.db.models import Prefetch
 from django.contrib import messages
+from .utils import get_post, get_post_with_comments, get_comment
 
 # Create your views here.
 
@@ -31,17 +32,7 @@ def blog_list_view(request):
 
 
 def blog_detail(request, username, slug):
-    post = get_object_or_404(
-        Post.objects.prefetch_related(
-            Prefetch(
-                'comments',
-                queryset=Comment.objects.select_related('writer'),
-            ),
-        ),
-        author__username=username,
-        slug=slug
-        
-    )
+    post = get_post_with_comments(username, slug)
 
     did_user_liked = False
     if request.user.is_authenticated and post.likes.contains(request.user):
@@ -72,9 +63,10 @@ def blog_detail(request, username, slug):
 
     return render(request, "blog/detail.html", context)
 
+
 @login_required
 def like_blog_view(request, username, slug):
-    post = get_object_or_404(Post, author__username=username, slug=slug)
+    post = get_post(username, slug)
     if post.likes.contains(request.user):
         post.likes.remove(request.user)
         messages.success(request, "You have Unliked the post successfully")
@@ -106,7 +98,7 @@ def create_new_blog_view(request):
 
 @login_required
 def update_blog_view(request, username, slug):
-    post = get_object_or_404(Post, author__username=username, slug=slug)
+    post = get_post(username, slug)
     if post.author == request.user: 
         form = PostForm(request.POST or None, instance=post)
         if request.method == "POST":
@@ -120,7 +112,7 @@ def update_blog_view(request, username, slug):
 
 @login_required
 def delete_blog_view(request, username, slug):
-    obj = get_object_or_404(Post, author__username=username, slug=slug)
+    obj = get_post(username, slug)
     if obj.author == request.user:
         if request.method == "POST":
             obj.delete()
@@ -132,7 +124,7 @@ def delete_blog_view(request, username, slug):
 
 @login_required
 def edit_comment_view(request, cpk, username, slug):
-    comment = get_object_or_404(Comment, id=cpk, article__author__username=username, article__slug=slug)
+    comment = get_comment(username, slug, cpk)
     
     if request.user != comment.writer:
         return HttpResponseForbidden()
@@ -148,7 +140,7 @@ def edit_comment_view(request, cpk, username, slug):
 
 @login_required
 def delete_comment_view(request, cpk, username, slug):
-    comment = get_object_or_404(Comment, id=cpk, article__author__username=username, article__slug=slug)
+    comment = get_comment(username, slug, cpk)
 
     if request.user != comment.writer:
         return HttpResponseForbidden()
@@ -162,6 +154,7 @@ def delete_comment_view(request, cpk, username, slug):
         return redirect("blog_detail", username=username, slug=slug)
 
     return HttpResponseNotAllowed(["GET", "POST"])
+
 
 def general_profile_view(request, username):
     return redirect(f'/accounts/profile/{username}/')

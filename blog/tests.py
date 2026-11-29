@@ -38,13 +38,13 @@ class PostTest(MessagesTestMixin, TestCase):
             structure="user2 article contebt",
             author=self.user2,
             )
-        
+
         self.article3 = Post.objects.create(
             title="user3 article",
             structure="user3 article contebt",
             author=self.user3,
             )
-        
+
         self.article4 = Post.objects.create(
             title="user3 article 2",
             structure="user3 article contebt",
@@ -55,9 +55,8 @@ class PostTest(MessagesTestMixin, TestCase):
             article=self.article,
             comment="user2 comment",
             writer=self.user2)
-        
-    
-    #for comment part tests
+
+    # for comment part tests
     def test_owner_have_access_to_edit_comment_page(self):
         logging = self.client.login(username="user2", password="@User2password")
         self.assertTrue(logging, "Login failed with correct credentials.")
@@ -72,7 +71,7 @@ class PostTest(MessagesTestMixin, TestCase):
             )
         )
         self.assertEqual(response.status_code, 200)
-        
+
     def test_owner_can_edit_comment(self):
         self.client.login(username="user2", password="@User2password")
         response = self.client.post(
@@ -112,7 +111,7 @@ class PostTest(MessagesTestMixin, TestCase):
             )
         )
         self.assertEqual(response.status_code, 403)
-        
+
     def test_other_accounts_cannot_edit(self):
         self.client.login(username="user3", password="@User3password")
         response = self.client.post(
@@ -243,7 +242,7 @@ class PostTest(MessagesTestMixin, TestCase):
         )
         self.assertEqual(response.status_code, 404)
 
-    #blogs, pagination and search test part
+    # blogs, pagination and search test part
     def test_normal_blog_list(self):
         response = self.client.get(
             reverse(
@@ -251,7 +250,7 @@ class PostTest(MessagesTestMixin, TestCase):
             )
         )
         self.assertEqual(response.status_code, 200)
-    
+
     def test_pagination_limits_number_of_blogs(self):
         response = self.client.get(
             reverse(
@@ -260,7 +259,7 @@ class PostTest(MessagesTestMixin, TestCase):
         )
         page_blogs = response.context['Blogs']
         self.assertLessEqual(len(page_blogs.object_list), page_blogs.paginator.per_page)
-        
+
     def test_page_2_show_different_posts(self):
         page_1 = self.client.get(
             reverse(
@@ -277,7 +276,7 @@ class PostTest(MessagesTestMixin, TestCase):
         page1_blogs = page_1.context["Blogs"].object_list
         page2_blogs = page_2.context["Blogs"].object_list
         self.assertNotEqual(page1_blogs, page2_blogs)
-    
+
     def test_search_returns_matching_posts(self):
         response = self.client.get(
             reverse(
@@ -288,7 +287,7 @@ class PostTest(MessagesTestMixin, TestCase):
         search_result_blogs = Post.objects.filter(title__icontains='user3')
         for post in search_result_blogs:
             self.assertContains(response, post.title)
-        
+
     def test_search_doesnot_return_unrelated_posts(self):
         response = self.client.get(
             reverse(
@@ -300,7 +299,7 @@ class PostTest(MessagesTestMixin, TestCase):
 
         for post in search_result_blogs:
             self.assertNotContains(response, post.title)
-        
+
     def test_nonexistent_page_doesnot_crash_the_view(self):
         response = self.client.get(
             reverse(
@@ -315,8 +314,8 @@ class PostTest(MessagesTestMixin, TestCase):
             {'page': pages_number + 1},
         )
         self.assertEqual(response.status_code, 200)
-    
-    #like tests part
+
+    # like tests part
     def test_anonymous_user_cannot_like(self):
         response = self.client.get(
             reverse(
@@ -338,7 +337,7 @@ class PostTest(MessagesTestMixin, TestCase):
                 )
             }"
         )
-        
+
     def test_authenticated_user_can_like(self):
         self.client.login(username="user2", password="@User2password")
         response = self.client.post(
@@ -352,7 +351,7 @@ class PostTest(MessagesTestMixin, TestCase):
         )
         self.assertEqual(response.status_code, 302)
         self.assertIn(self.user2, self.article.likes.all())
-        
+
     def test_authenticated_user_can_unlike(self):
         self.client.login(username="user2", password="@User2password")
         response = self.client.post(
@@ -375,7 +374,7 @@ class PostTest(MessagesTestMixin, TestCase):
             )
         )
         self.assertNotIn(self.user2, self.article.likes.all())
-        
+
     def test_multiple_users_can_like_the_same_blog_independently(self):
         client1 = Client()
         client2 = Client()
@@ -403,7 +402,7 @@ class PostTest(MessagesTestMixin, TestCase):
         self.assertEqual(response2.status_code, 302)
         self.assertIn(self.user2, self.article.likes.all())
         self.assertIn(self.user3, self.article.likes.all())
-        
+
     def test_one_user_unliking_doesnot_remove_another_users_like(self):
         self.client.login(username="user2", password="@User2password")
         response = self.client.post(
@@ -439,8 +438,8 @@ class PostTest(MessagesTestMixin, TestCase):
         )
         self.assertEqual(response.status_code, 302)
         self.assertIn(self.user2, self.article.likes.all())
-        
-    #message test part
+
+    # message test part
     def test_page_displays_right_message_after_create_blog(self):
         self.client.login(username="user2", password="@User2password")
         data = {
@@ -453,7 +452,7 @@ class PostTest(MessagesTestMixin, TestCase):
             response,
             [messages.Message(messages.SUCCESS, 'Blog created successfully.')]
         )
-    
+
     def test_page_displays_right_message_after_update_blog(self):
         self.client.login(username="user2", password="@User2password")
         data = {
@@ -475,7 +474,7 @@ class PostTest(MessagesTestMixin, TestCase):
             response,
             [messages.Message(messages.SUCCESS, 'Blog updated successfully.')]
         )
-    
+
     def test_page_displays_right_message_after_delete_blog(self):
         self.client.login(username="user2", password="@User2password")
         response = self.client.post(
@@ -492,7 +491,7 @@ class PostTest(MessagesTestMixin, TestCase):
             response,
             [messages.Message(messages.SUCCESS, 'Blog deleted successfully.')]
         )
-        
+
     def test_page_displays_right_message_after_add_comment(self):
         self.client.login(username="user2", password="@User2password")
         data = {
@@ -531,7 +530,7 @@ class PostTest(MessagesTestMixin, TestCase):
             response,
             [messages.Message(messages.SUCCESS, 'Comment deleted successfully.')]
         )
-    
+
     def test_page_display_right_messsage_after_like(self):
         self.client.login(username="user2", password="@User2password")
         response = self.client.post(
@@ -549,7 +548,7 @@ class PostTest(MessagesTestMixin, TestCase):
             response,
             [messages.Message(messages.SUCCESS, 'You have liked the post successfully')]
         )
-    
+
     def test_page_display_right_messsage_after_ulike(self):
         self.client.login(username="user2", password="@User2password")
         response = self.client.post(
@@ -577,8 +576,8 @@ class PostTest(MessagesTestMixin, TestCase):
             response,
             [messages.Message(messages.SUCCESS, 'You have Unliked the post successfully')]
         )
-    
-    #slug test part
+
+    # slug tests part
     def test_page_gets_slug(self):
         response = self.client.get(
             reverse(
@@ -590,8 +589,8 @@ class PostTest(MessagesTestMixin, TestCase):
             )
         )
         slug = response.context["post"].slug
-        self.assertEqual(slug, 200)
-        
+        self.assertTrue(slug)
+
     def test_slug_of_page_is_based_on_title(self):
         response = self.client.get(
             reverse(
@@ -604,7 +603,7 @@ class PostTest(MessagesTestMixin, TestCase):
         )
         post = response.context["post"]
         self.assertEqual(post.slug, slugify(post.title))
-        
+
     def test_detail_page_works_using_the_slug(self):
         response = self.client.get(
             reverse(
@@ -616,7 +615,7 @@ class PostTest(MessagesTestMixin, TestCase):
             )
         )
         self.assertEqual(response.status_code, 200)
-        
+
     def test_an_invalid_slug_returns_404(self):
         response = self.client.get(
             reverse(
@@ -628,7 +627,7 @@ class PostTest(MessagesTestMixin, TestCase):
             )
         )
         self.assertEqual(response.status_code, 404)
-        
+
     def test_duplicate_titles_donot_produce_duplicate_slugs(self):
         self.client.login(username="user2", password="@User2password")
         data1 = {
@@ -646,7 +645,7 @@ class PostTest(MessagesTestMixin, TestCase):
         posts = Post.objects.select_related("author").filter(author=self.user2).order_by('id')[:2]
         
         self.assertNotEqual(posts[0].slug, posts[1].slug)
-        
+
     def test_page_is_reachable_from_general_user_profile(self):
         response = self.client.get(
             reverse(
@@ -661,5 +660,145 @@ class PostTest(MessagesTestMixin, TestCase):
             response2 = self.client.get(post.get_absolute_url())
             self.assertContains(response, post.get_absolute_url())
             self.assertEqual(response2.status_code, 200)
-            
-        
+
+    # post finding tests part
+    def test_get_finds_right_post(self):
+        response = self.client.get(
+            reverse(
+                "blog_detail",
+                kwargs={
+                    "username": self.article.author,
+                    "slug": self.article.slug
+                }
+            )
+        )
+        post = response.context["post"]
+        self.assertEqual(post.author.username, self.article.author.username)
+
+    def test_get_returns_404_with_wrong_intry(self):
+        response = self.client.get(
+            reverse(
+                "blog_detail",
+                kwargs={
+                    "username": self.article.author.username + "random-text",
+                    "slug": self.article.slug
+                }
+            )
+        )
+        self.assertEqual(response.status_code, 404)
+
+    def test_get_post_does_not_return_another_user_post(self):
+        data = {
+            "title": self.article.title,
+            "structure": "random text"
+        }
+        self.client.login(username="user3", password="@User3password")
+        self.client.post(
+            reverse("new_blog"),
+            data,
+        )
+        post1 = Post.objects.filter(author=self.user3).order_by("id").last()
+        post2 = self.article
+        self.assertNotEqual(post1, post2)
+
+    def test_get_post_with_comments_returns_the_correct_post(self):
+        data = {
+            "comment": "wanted comment",
+        }
+        self.client.login(username="user2", password="@User2password")
+        self.client.post(
+            reverse(
+                "blog_detail",
+                kwargs={
+                    "username": self.user2.username,
+                    "slug": self.article.slug
+                }
+            ),
+            data
+        )
+        response = self.client.get(
+            reverse(
+                "blog_detail",
+                kwargs={
+                    "username": self.user2.username,
+                    "slug": self.article.slug,
+                }
+            )
+        )
+        comments = Comment.objects.filter(article=self.article)
+        wanted_comment = Comment.objects.filter(writer=self.user2).order_by("id").last()
+        self.assertIn(wanted_comment, comments)
+
+    def test_get_post_returns_404_for_incorrect_url(self):
+        response = self.client.get(
+            reverse(
+                "blog_detail",
+                kwargs={
+                    "username": self.user2.username + "random-text",
+                    "slug": self.article.slug,
+                }
+            )
+        )
+        self.assertEqual(response.status_code, 404)
+
+    def test_get_comment_returns_thecorrect_comment(self):
+        self.client.login(username="user2", password="@User2password")
+        data = {
+            "comment": "new comment",
+        }
+        self.client.post(
+            reverse(
+                "blog_detail",
+                kwargs={
+                    "username": self.article.author,
+                    "slug": self.article.slug,
+                }
+            ),
+            data
+        )
+        wanted_comment = Comment.objects.get(comment="new comment", writer=self.user2)
+        user_last_comment = Comment.objects.filter(writer = self.user2).order_by("id").last()
+        self.assertEqual(wanted_comment, user_last_comment)
+
+    def test_get_comment_rejects_the_wrong_post(self):
+        self.client.login(username="user2", password="@User2password")
+        data1={
+            "comment": "comment1"
+        }
+        data2={
+            "comment": "comment2"
+        }
+        self.client.post(
+            reverse(
+                "blog_detail",
+                kwargs={
+                    "username":self.article.author,
+                    "slug":self.article.slug
+                }
+            ),
+            data1
+        )
+        self.client.post(
+            reverse(
+                "blog_detail",
+                kwargs={
+                    "username":self.article.author,
+                    "slug":self.article1.slug
+                }
+            ),
+            data2
+        )
+        comments = Comment.objects.filter(article__author=self.user2).order_by("-id")[:2]
+        comment1 = comments[0]
+        comment2 = comments[1]
+        response = self.client.get(
+            reverse(
+                "comment_edit",
+                kwargs={
+                    "username": comment2.writer,
+                    "slug": comment1.article.slug,
+                    "cpk": comment2.id,
+                }
+            )
+        )
+        self.assertEqual(response.status_code, 404)
