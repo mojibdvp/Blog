@@ -76,7 +76,7 @@ class PostTest(MessagesTestMixin, TestCase):
         self.client.login(username="user2", password="@User2password")
         response = self.client.post(
             reverse(
-                "comment_edit",
+                "commit_comment_edit",
                 kwargs={
                     "username": self.user2.username,
                     "slug": self.article.slug,
@@ -104,7 +104,7 @@ class PostTest(MessagesTestMixin, TestCase):
             reverse(
                 "comment_edit",
                 kwargs={
-                    "username": self.article.author,
+                    "username": self.article.author.username,
                     "slug": self.article.slug,
                     "cpk": self.comment.id,
                 }
@@ -116,9 +116,9 @@ class PostTest(MessagesTestMixin, TestCase):
         self.client.login(username="user3", password="@User3password")
         response = self.client.post(
                 reverse(
-                    "comment_edit",
+                    "commit_comment_edit",
                     kwargs={
-                        "username": self.article.author,
+                        "username": self.article.author.username,
                         "slug": self.article.slug,
                         "cpk": self.comment.id,
                     }
@@ -170,7 +170,7 @@ class PostTest(MessagesTestMixin, TestCase):
         self.client.login(username="user2", password="@User2password")
         response = self.client.post(
             reverse(
-                "comment_delete",
+                "commit_comment_delete",
                 kwargs={
                     "username": self.article.author,
                     "slug": self.article.slug,
@@ -194,7 +194,7 @@ class PostTest(MessagesTestMixin, TestCase):
         self.client.login(username="user3", password="@User3password")
         response = self.client.post(
             reverse(
-                "comment_delete",
+                "commit_comment_delete",
                 kwargs={
                     "username": self.article.author,
                     "slug": self.article.slug,
@@ -232,7 +232,7 @@ class PostTest(MessagesTestMixin, TestCase):
         self.client.login(username="user2", password="@User2password")
         response = self.client.post(
             reverse(
-                "comment_delete",
+                "commit_comment_delete",
                 kwargs={
                     "username": self.article.author,
                     "slug": self.article.slug,
@@ -446,7 +446,7 @@ class PostTest(MessagesTestMixin, TestCase):
             'title': 'newuser',
             'structure': 'a-very-strong-password-123', 
         }
-        response = self.client.post(reverse('new_blog'), data)
+        response = self.client.post(reverse('create_blog'), data)
         MessagesTestMixin.assertMessages(
             self,
             response,
@@ -461,7 +461,7 @@ class PostTest(MessagesTestMixin, TestCase):
         }
         response = self.client.post(
             reverse(
-                'update_blog',
+                'save_updated_blog',
                 kwargs={
                     "username": self.article.author,
                     "slug": self.article.slug,
@@ -479,7 +479,7 @@ class PostTest(MessagesTestMixin, TestCase):
         self.client.login(username="user2", password="@User2password")
         response = self.client.post(
             reverse(
-                'delete_blog',
+                'commit_delete_blog',
                 kwargs={
                     "username": self.article.author,
                     "slug": self.article.slug,
@@ -499,7 +499,7 @@ class PostTest(MessagesTestMixin, TestCase):
         }
         response = self.client.post(
             reverse(
-                'blog_detail',
+                'create_comment',
                 kwargs={
                     "username": self.article.author,
                     "slug": self.article.slug,
@@ -517,7 +517,7 @@ class PostTest(MessagesTestMixin, TestCase):
         self.client.login(username="user2", password="@User2password")
         response = self.client.post(
             reverse(
-                'comment_delete',
+                'commit_comment_delete',
                 kwargs={
                     "username": self.article.author,
                     "slug": self.article.slug,
@@ -748,7 +748,7 @@ class PostTest(MessagesTestMixin, TestCase):
         }
         self.client.post(
             reverse(
-                "blog_detail",
+                "create_comment",
                 kwargs={
                     "username": self.article.author,
                     "slug": self.article.slug,
@@ -770,7 +770,7 @@ class PostTest(MessagesTestMixin, TestCase):
         }
         self.client.post(
             reverse(
-                "blog_detail",
+                "create_comment",
                 kwargs={
                     "username":self.article.author,
                     "slug":self.article.slug
@@ -780,7 +780,7 @@ class PostTest(MessagesTestMixin, TestCase):
         )
         self.client.post(
             reverse(
-                "blog_detail",
+                "create_comment",
                 kwargs={
                     "username":self.article.author,
                     "slug":self.article1.slug
@@ -802,3 +802,91 @@ class PostTest(MessagesTestMixin, TestCase):
             )
         )
         self.assertEqual(response.status_code, 404)
+
+    # HTTP behavior test part
+    def test_GET_cannot_like_post(self):
+        self.client.login(username="user2", password="@User2password")
+        response = self.client.get(
+            reverse(
+                "like_blog",
+                kwargs={
+                    "username": self.article.author,
+                    "slug": self.article.slug
+                }
+            )
+        )
+        self.assertEqual(response.status_code, 405)
+
+    def test_GET_doesnot_delete_post(self):
+        self.client.login(username="user2", password="@User2password")
+        response = self.client.get(
+            reverse(
+                "commit_delete_blog",
+                kwargs={
+                    "username": self.article.author,
+                    "slug": self.article.slug,
+                }
+            )
+        )
+        self.assertEqual(response.status_code, 405)
+
+    def test_GET_doesnot_modify_comment(self):
+        self.client.login(username="user2", password="@User2password")
+        data = {
+            "comment": "new comment",
+        }
+        response = self.client.get(
+            reverse(
+                "commit_comment_edit",
+                kwargs={
+                    "username": self.comment.article.author.username,
+                    "slug": self.comment.article.slug,
+                    "cpk": self.comment.id
+                }
+            ),
+            data
+        )
+        self.assertEqual(response.status_code, 405)
+
+    def test_GET_doesnot_modify_post(self):
+        self.client.login(username="user2", password="@User2password")
+        data = {
+            "title": "new title",
+            "structure": "new blog"
+        }
+        response = self.client.get(
+            reverse(
+                "save_updated_blog",
+                kwargs={
+                    "username": self.article.author,
+                    "slug": self.article.slug
+                }
+            ),
+            data
+        )
+        self.assertEqual(response.status_code, 405)
+
+    def test_POST_behavior_still_works(self):
+        self.client.login(username="user2", password="@User2password")
+        data = {
+            "comment": "new comment", 
+        }
+        response = self.client.post(
+            reverse(
+                "commit_comment_edit",
+                kwargs={
+                    "username": self.comment.article.author.username,
+                    "slug": self.comment.article.slug,
+                    "cpk": self.comment.id
+                }
+            ),
+            data
+        )
+        self.comment.refresh_from_db()
+        self.assertEqual(self.comment.comment, "new comment")
+
+    def test_HTML_POST_forms_contain_CSRF_tokens(self):
+        self.client.login(username="user2", password="@User2password")
+        response = self.client.get(reverse("new_blog"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "csrfmiddlewaretoken")

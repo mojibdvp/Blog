@@ -9,7 +9,7 @@
     <div class="container">
         <div class="row">
             <div class="col-4 mx-auto">
-                <form action="" method="post">
+                <form action="{% url 'create_blog' %}" method="post">
                     {% csrf_token %}
                     {{form|crispy}}
                     <br>

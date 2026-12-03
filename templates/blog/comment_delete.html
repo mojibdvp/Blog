@@ -20,7 +20,7 @@
                     Are you sure to delete your comment?
                 </p>
                     
-                    <form action="" method="post">
+                    <form action="{% url 'commit_comment_delete' comment.article.author comment.article.slug comment.id %}" method="post">
                         {% csrf_token %}
                         <input type="submit" value="Delete" class="btn btn-danger">
                     </form>

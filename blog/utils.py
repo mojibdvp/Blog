@@ -1,6 +1,7 @@
 from .models import Post, Comment
 from django.shortcuts import get_object_or_404
 from django.db.models import Prefetch
+from django.http import Http404
 
 # helper functions
 
@@ -25,10 +26,12 @@ def get_post_with_comments(username, slug):
 
 
 def get_comment(username, slug, cpk):
-    comment = get_object_or_404(
-        Comment,
-        id=cpk,
-        writer__username=username,
-        article__slug=slug
+    comment = (
+        Comment.objects
+        .select_related('article__author', 'writer')
+        .filter(article__author__username=username, article__slug=slug, id=cpk)
+        .first()          
     )
+    if comment is None:
+        raise Http404
     return comment

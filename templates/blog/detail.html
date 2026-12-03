@@ -65,7 +65,7 @@
                 <br>
                 
                 {% if user.is_authenticated %}
-                    <form action="" method="post">
+                    <form action="{% url 'create_comment' post.author.username post.slug %}" method="post">
                         {% csrf_token %}
                         {{form|crispy}}
                         <input type="submit" value="Comment" class="btn btn-primary">

@@ -6,7 +6,7 @@
     <div class="container">
         <div class="row">
             <div class="col-4 mx-auto">
-                <form action="" method="post">
+                <form action="{% url 'commit_delete_blog' post.author post.slug %}" method="post">
                     {% csrf_token %}
                     <h1>Delete post</h1>
                     <p>Are sure to delete this?</p>

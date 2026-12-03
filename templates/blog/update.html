@@ -10,7 +10,7 @@
         <div class="row">
             <div class="col-4 mx-auto">
                 <h1>edit page</h1>
-                <form action="" method="post">
+                <form action="{% url 'save_updated_blog' post.author post.slug %}" method="post">
                     {% csrf_token %}
                     {{form|crispy}}
                     <br>
