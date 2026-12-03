@@ -57,6 +57,65 @@ class PostTest(MessagesTestMixin, TestCase):
             writer=self.user2)
 
     # for comment part tests
+    def test_authenticated_user_can_create_comment(self):
+        data = {
+            "comment": "create comment",
+        }
+        self.client.login(username="user2", password="@User2password")
+        self.client.post(
+            reverse(
+                "create_comment",
+                kwargs={
+                    "username": self.article.author,
+                    "slug": self.article.slug
+                }
+            ),
+            data
+        )
+        new_comment = Comment.objects.filter(article=self.article, writer__username=self.user2.username).last()
+        self.assertEqual(new_comment.comment, "create comment")
+
+    def test_anonymous_user_gets_redirected_to_login(self):
+        data = {
+            "comment": "create comment",
+        }
+        response = self.client.post(
+            reverse(
+                "create_comment",
+                kwargs={
+                    "username": self.article.author,
+                    "slug": self.article.slug
+                }
+            ),
+            data
+        )
+        login_url = reverse("login")
+        create_comment_url = reverse(
+            "create_comment",
+            kwargs={
+                "username": self.article.author,
+                "slug": self.article.slug
+            }
+        )
+        self.assertRedirects(response, f"{login_url}?next={create_comment_url}")
+
+    def test_GET_to_create_comment_returns_405(self):
+        data = {
+            "comment": "create comment",
+        }
+        self.client.login(username="user2", password="@User2password")
+        response = self.client.get(
+            reverse(
+                "create_comment",
+                kwargs={
+                    "username": self.article.author,
+                    "slug": self.article.slug
+                }
+            ),
+            data,
+        )
+        self.assertEqual(response.status_code, 405)
+
     def test_owner_have_access_to_edit_comment_page(self):
         logging = self.client.login(username="user2", password="@User2password")
         self.assertTrue(logging, "Login failed with correct credentials.")
@@ -708,7 +767,7 @@ class PostTest(MessagesTestMixin, TestCase):
         self.client.login(username="user2", password="@User2password")
         self.client.post(
             reverse(
-                "blog_detail",
+                "create_comment",
                 kwargs={
                     "username": self.user2.username,
                     "slug": self.article.slug
