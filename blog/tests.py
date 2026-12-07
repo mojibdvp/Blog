@@ -949,3 +949,27 @@ class PostTest(MessagesTestMixin, TestCase):
         response = self.client.get(reverse("new_blog"))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "csrfmiddlewaretoken")
+
+    # api tests part
+    def test_api_returns_blog_list(self):
+        response = self.client.get(
+            reverse(
+                "api_blog_list",
+            )
+        )
+        blogs = Post.objects.all()
+        for blog in blogs:
+            self.assertContains(response, blog)
+
+    def test_api_returns_right_blog(self):
+        response = self.client.get(
+            reverse(
+                "api_blog_detail",
+                kwargs={
+                    "username": self.article.author,
+                    "slug": self.article.slug
+                }
+            )
+        )
+        self.assertContains(response, self.article)
+

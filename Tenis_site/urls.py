@@ -23,4 +23,5 @@ urlpatterns = [
     path('accounts/', include('accounts.urls')),
     path('accounts/', include('django.contrib.auth.urls'), name='account'),
     path('blog/', include('blog.urls')),
+    path('blog/api/', include('blog.api.urls')),
 ]
