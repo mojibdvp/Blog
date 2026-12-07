@@ -5,6 +5,7 @@ from django.contrib import messages
 from django.contrib.messages.test import MessagesTestMixin
 from django.urls import reverse
 from django.utils.text import slugify
+from rest_framework.response import Response
 
 # Create your tests here.
 
@@ -955,11 +956,14 @@ class PostTest(MessagesTestMixin, TestCase):
         response = self.client.get(
             reverse(
                 "api_blog_list",
-            )
+            ),
+            format="json",
         )
+        self.assertEqual(response.status_code, 200)
         blogs = Post.objects.all()
+        titles_in_response = [item["title"] for item in response.data]
         for blog in blogs:
-            self.assertContains(response, blog)
+            self.assertIn(blog.title, titles_in_response)
 
     def test_api_returns_right_blog(self):
         response = self.client.get(
@@ -969,7 +973,12 @@ class PostTest(MessagesTestMixin, TestCase):
                     "username": self.article.author,
                     "slug": self.article.slug
                 }
-            )
+            ),
+            format="json",
         )
-        self.assertContains(response, self.article)
+        self.assertEqual(response.status_code, 200)
+        blog_title = self.article.title
+        self.assertIn(blog_title, response.data["title"])
+        self.assertTrue(response["Content-Type"].startswith("application/json"))
+
 

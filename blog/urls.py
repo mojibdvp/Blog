@@ -9,8 +9,6 @@ urlpatterns = [
     #path('<int:pk>/delete/', views.DeleteBlogView.as_view(), name="delete_blog"),
     
     # api part
-    path('api/', views.api_blog_list_view, name="api_blog_list"),
-    path('api/<username>/<slug:slug>/', views.api_blog_detail, name="api_blog_detail"),
 
     # blog part
     path('', views.blog_list_view, name="blog_list"),

@@ -2,7 +2,6 @@ from django.shortcuts import render, redirect
 from django.http import (
     HttpResponseRedirect,
     HttpResponseForbidden,
-    JsonResponse,
 )
 from .models import Post
 from .forms import CommentForm, PostForm
@@ -14,10 +13,6 @@ from django.views.decorators.http import (
     require_POST,
     require_GET
 )
-from .api.serializers import PostSerializer
-from rest_framework.response import Response
-from rest_framework.decorators import api_view
-
 # Create your views here.
 
 
@@ -38,13 +33,6 @@ def blog_list_view(request):
     return render(request, "blog/blog_list.html", context)
 
 
-@api_view(["GET",])
-def api_blog_list_view(request, format=None):
-    blogs = Post.objects.all()
-    serialized = PostSerializer(blogs, many=True)
-    return Response(serialized.data)
-
-
 @require_GET
 def blog_detail(request, username, slug):
     post = get_post_with_comments(username, slug)
@@ -62,13 +50,6 @@ def blog_detail(request, username, slug):
     }
 
     return render(request, "blog/detail.html", context)
-
-
-@api_view(["GET",])
-def api_blog_detail(request, username, slug):
-    post = get_post(username, slug)
-    serialized = PostSerializer(post)
-    return Response(serialized.data)
 
 
 @login_required
