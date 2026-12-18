@@ -82,13 +82,7 @@ class APITest(APITestCase):
             "structure": "test body"
         }
         response = self.client.post(
-            reverse(
-                "api_blog_detail",
-                kwargs={
-                    "username":self.user.username,
-                    "slug":self.article.slug,
-                },
-            ),
+            reverse("api_blog_list"),
             data,
             format="json"
         )
@@ -100,13 +94,7 @@ class APITest(APITestCase):
             "structure": "test body"
         }
         response = self.client.post(
-            reverse(
-                "api_blog_detail",
-                kwargs={
-                    "username":self.user.username,
-                    "slug":self.article.slug,
-                },
-            ),
+            reverse("api_blog_list"),
             data,
             format="json"
         )
@@ -119,13 +107,7 @@ class APITest(APITestCase):
             "structure": "",
         }
         response = self.client.post(
-            reverse(
-                "api_blog_detail",
-                kwargs={
-                    "username": self.user.username,
-                    "slug": self.article.slug,
-                },
-            ),
+            reverse("api_blog_list"),
             data,
             format="json"
         )
@@ -149,6 +131,23 @@ class APITest(APITestCase):
             data
         )
         self.assertEqual(response.status_code, 200)
+        
+    def test_Unauthenticated_User_updates_their_own_post(self):
+        data = { 
+            "title": "new title",
+            "structure": "new test body"
+        }
+        response = self.client.put(
+            reverse(
+                "api_blog_detail",
+                kwargs={
+                    "username":self.user.username,
+                    "slug":self.article.slug,
+                },
+            ),
+            data
+        )
+        self.assertEqual(response.status_code, 403)
         
     def test_User_updates_another_user_post(self):
         self.client.login(username="user2", password="@User2password")
@@ -183,7 +182,22 @@ class APITest(APITestCase):
             data
         )
         self.assertEqual(response.status_code, 200)
+        
+    def test_Unauthenticated_User_partially_updates_their_own_post(self):
+        data = {"title": "new title"}
+        response = self.client.patch(
+            reverse(
+                "api_blog_detail",
+                kwargs={
+                    "username":self.user.username,
+                    "slug":self.article.slug,
+                },
+            ),
+            data
+        )
+        self.assertEqual(response.status_code, 403)
 
+    #DELETE method
     def test_User_deletes_their_own_post(self):
         self.client.login(username="user", password="@Userpassword")
         response = self.client.delete(
@@ -196,6 +210,18 @@ class APITest(APITestCase):
             )
         )
         self.assertEqual(response.status_code, 204)
+        
+    def test_Unauthenticated_User_deletes_their_own_post(self):
+        response = self.client.delete(
+            reverse(
+                "api_blog_detail",
+                kwargs={
+                    "username":self.user.username,
+                    "slug":self.article.slug,
+                },
+            )
+        )
+        self.assertEqual(response.status_code, 403)
     
     def test_User_deletes_another_user_post(self):
         self.client.login(username="user2", password="@User2password")

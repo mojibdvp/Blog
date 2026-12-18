@@ -16,13 +16,6 @@ def api_blog_detail(request, username, slug):
         serialized = PostSerializer(post)
         return Response(serialized.data)
     
-    elif request.method == "POST":
-        serialized = PostSerializer(data=request.data)
-        if serialized.is_valid():
-            serialized.save(author=request.user)
-            return Response(serialized.data, status=status.HTTP_201_CREATED)
-        return Response(serialized.errors, status=status.HTTP_400_BAD_REQUEST)
-    
     elif request.user != post.author:
         return Response(status=status.HTTP_403_FORBIDDEN)
     
@@ -44,8 +37,17 @@ def api_blog_detail(request, username, slug):
         post.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
 
-@api_view(["GET",])
+@api_view(["GET", "POST"])
+@permission_classes([IsAuthenticatedOrReadOnly])
 def api_blog_list_view(request, format=None):
-    blogs = Post.objects.all()
-    serialized = PostSerializer(blogs, many=True)
-    return Response(serialized.data)
+    if request.method == "GET":
+        blogs = Post.objects.all()
+        serialized = PostSerializer(blogs, many=True)
+        return Response(serialized.data)
+
+    elif request.method == "POST":
+        serialized = PostSerializer(data=request.data)
+        if serialized.is_valid():
+            serialized.save(author=request.user)
+            return Response(serialized.data, status=status.HTTP_201_CREATED)
+        return Response(serialized.errors, status=status.HTTP_400_BAD_REQUEST)
