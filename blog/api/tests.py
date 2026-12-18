@@ -12,6 +12,12 @@ class APITest(APITestCase):
             password="@Userpassword",
             email="usermail@gmail.com"
         )
+        
+        self.user2 = CustomUser.objects.create_user(
+            username="user2",
+            password="@User2password",
+            email="user2mail@gmail.com"
+        )
 
         self.article = Post.objects.create(
             title="article title",
@@ -67,3 +73,139 @@ class APITest(APITestCase):
             format="json",
         )
         self.assertEqual(response.status_code, 404)
+
+    #POST method
+    def test_Authenticated_user_creates_a_post(self):
+        self.client.login(username="user", password="@Userpassword")
+        data = {
+            "title": "test title",
+            "structure": "test body"
+        }
+        response = self.client.post(
+            reverse(
+                "api_blog_detail",
+                kwargs={
+                    "username":self.user.username,
+                    "slug":self.article.slug,
+                },
+            ),
+            data,
+            format="json"
+        )
+        self.assertEqual(response.status_code, 201)
+
+    def test_Unauthenticated_user_creates_a_post(self):
+        data = {
+            "title": "test title",
+            "structure": "test body"
+        }
+        response = self.client.post(
+            reverse(
+                "api_blog_detail",
+                kwargs={
+                    "username":self.user.username,
+                    "slug":self.article.slug,
+                },
+            ),
+            data,
+            format="json"
+        )
+        self.assertEqual(response.status_code, 403)
+
+    def test_posting_invalid_data(self):
+        self.client.login(username="user", password="@Userpassword")
+        data = {
+            "title": "test title",
+            "structure": "",
+        }
+        response = self.client.post(
+            reverse(
+                "api_blog_detail",
+                kwargs={
+                    "username": self.user.username,
+                    "slug": self.article.slug,
+                },
+            ),
+            data,
+            format="json"
+        )
+        self.assertEqual(response.status_code, 400)
+
+    #PUT method
+    def test_User_updates_their_own_post(self):
+        self.client.login(username="user", password="@Userpassword")
+        data = { 
+            "title": "new title",
+            "structure": "new test body"
+        }
+        response = self.client.put(
+            reverse(
+                "api_blog_detail",
+                kwargs={
+                    "username":self.user.username,
+                    "slug":self.article.slug,
+                },
+            ),
+            data
+        )
+        self.assertEqual(response.status_code, 200)
+        
+    def test_User_updates_another_user_post(self):
+        self.client.login(username="user2", password="@User2password")
+        data = { 
+            "title": "new title",
+            "structure": "new test body"
+        }
+        response = self.client.put(
+            reverse(
+                "api_blog_detail",
+                kwargs={
+                    "username":self.user.username,
+                    "slug":self.article.slug,
+                },
+            ),
+            data
+        )
+        self.assertEqual(response.status_code, 403)
+
+    #PATCH method
+    def test_User_partially_updates_their_own_post(self):
+        self.client.login(username="user", password="@Userpassword")
+        data = {"title": "new title"}
+        response = self.client.patch(
+            reverse(
+                "api_blog_detail",
+                kwargs={
+                    "username":self.user.username,
+                    "slug":self.article.slug,
+                },
+            ),
+            data
+        )
+        self.assertEqual(response.status_code, 200)
+
+    def test_User_deletes_their_own_post(self):
+        self.client.login(username="user", password="@Userpassword")
+        response = self.client.delete(
+            reverse(
+                "api_blog_detail",
+                kwargs={
+                    "username":self.user.username,
+                    "slug":self.article.slug,
+                },
+            )
+        )
+        self.assertEqual(response.status_code, 204)
+    
+    def test_User_deletes_another_user_post(self):
+        self.client.login(username="user2", password="@User2password")
+        response = self.client.delete(
+            reverse(
+                "api_blog_detail",
+                kwargs={
+                    "username":self.user.username,
+                    "slug":self.article.slug,
+                },
+            )
+        )
+        self.assertEqual(response.status_code, 403)

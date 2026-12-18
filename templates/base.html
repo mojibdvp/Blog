@@ -54,7 +54,7 @@
                         {% endif %}
                     </ul>
                 </li>
-                <li class="nav-item nav-link active">{{user}}</li>
+                <li class="nav-item nav-link active"><a class="dropdown-item" href="{% url 'general_profile' user.username %}">{{user}}</a></li>
 
                 
                         
